@@ -1,0 +1,12 @@
+{
+  "camp-files" : [
+    "aerosol_representation.json",
+    "diffusion/cb05_species.json",
+    "diffusion/custom_species.json",
+    "diffusion/cb05_abs_tol.json",
+    "diffusion/aerosol_phases.json",
+    "diffusion/mechanism.json",
+    "diffusion/species.json"
+  ]
+}
+

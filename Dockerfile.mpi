@@ -30,4 +30,4 @@ RUN mkdir /build \
              -D ENABLE_GSL:BOOL=TRUE \
              -D ENABLE_MPI:BOOL=TRUE \
              /partmc \
-    && make
+    && make -j$(nproc)

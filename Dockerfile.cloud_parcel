@@ -22,4 +22,4 @@ RUN mkdir /build \
              -D ENABLE_GSL:BOOL=TRUE \
              -D ENABLE_SUNDIALS:BOOL=TRUE \
              /partmc \
-    && make
+    && make -j$(nproc)

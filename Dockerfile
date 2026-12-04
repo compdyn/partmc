@@ -22,4 +22,4 @@ RUN mkdir /build \
              -D CMAKE_Fortran_FLAGS_RELEASE="-O2 -g -Werror -fimplicit-none -Wall -Wextra -Wconversion -Wunderflow -Wimplicit-interface -Wno-compare-reals -Wno-unused -Wno-unused-parameter -Wno-unused-dummy-argument -fbounds-check --coverage" \
              -D ENABLE_GSL:BOOL=TRUE \
              /partmc \
-    && make
+    && make -j$(nproc)

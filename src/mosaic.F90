@@ -726,6 +726,19 @@ contains
 
     ! per-particle Mie calculation at 550 nm, then map results -> PartMC
     do i_part = 1,n_part
+       if (Dp_wet_a(i_part) <= 0.0_r8) then
+          ! MOSAIC did not process this particle (no_aerosol: no dry mass
+          ! of species MOSAIC knows, or below its mass cutoff), so it has no
+          ! wet diameter, and the Mie driver would compute
+          ! dp_core_a/Dp_wet_a = 0/0. Such a particle has no optical effect.
+          aero_state%apa%particle(i_part)%absorb_cross_sect = 0d0
+          aero_state%apa%particle(i_part)%scatter_cross_sect = 0d0
+          aero_state%apa%particle(i_part)%asymmetry = 0d0
+          aero_state%apa%particle(i_part)%refract_shell = (0d0, 0d0)
+          aero_state%apa%particle(i_part)%refract_core = (0d0, 0d0)
+          aero_state%apa%particle(i_part)%core_vol = 0d0
+          cycle
+       end if
        vlambc = 0.550d0 ! wavelength (um)
        call miedriver(Dp_wet_a(i_part), dp_core_a(i_part), &
             ri_shell_a(i_part), ri_core_a(i_part), vlambc, &

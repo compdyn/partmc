@@ -570,8 +570,9 @@ contains
       call SolarZenithAngle
     end if
 
-     ! it = 1: MOSAIC reloads its temperature-dependent parameters on
-     ! every call (the environment changes between calls)
+     ! it = 1 on every call. MOSAIC v2 updates its temperature-dependent
+     ! constants on every call whatever it is; with mhyst_uporlo_jhyst, it
+     ! only gates the mass-balance messages (printed while it <= 48)
      it = 1
      jaerosolstate = 0
      ! intent(inout) in MOSAIC, and not set there for particles that it

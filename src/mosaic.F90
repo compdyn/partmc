@@ -52,7 +52,7 @@ contains
         RH, te, pr_atm, cair_mlc, cair_molm3, ppb
     use module_data_mosaic_aero, only: mcoag_flag1, nbin_a_max, &
          mSIZE_FRAMEWORK, mhyst_method, mUNSTRUCTURED, mhyst_uporlo_jhyst, &
-         maeroptic_aero
+         maeroptic_aero, ipmcmos_aero
     use module_data_mosaic_constants, only: avogad
     use module_mosaic_init_aerpar, only: mosaic_init_aer_params
 #endif
@@ -88,6 +88,12 @@ contains
     ntot_max = ngas_max + naer_max
     nbin_a_max = naerbin
     call mosaic_allocate_memory()
+    ! use the PartMC-MOSAIC species densities and hygroscopicities in
+    ! mosaic_init_aer_params (in particular an OC density of 1000 kg/m^3,
+    ! not 1400 kg/m^3); the library normally copies this flag from the
+    ! input file in readinputfile(), which PartMC does not call, so
+    ! without this line it is not set
+    ipmcmos_aero = 1
     call mosaic_init_aer_params  ! initialize mw_aer_mac, dens_aer_mac, etc.
 
     ! parameters

@@ -452,7 +452,12 @@ contains
 !                  aer(i_spec_mosaic, 3, i_part) / (conv_fac(i_spec) * num_conc)
           end if
        end do
-       aero_state%apa%particle(i_part)%water_hyst_leg = nint(cnn(offset +  kjhyst_a)) !jhyst_leg(i_part)
+       ! MOSAIC returns jhyst_undefined (-1) for particles that it did
+       ! not process (no_aerosol); these keep their hysteresis leg
+       if (nint(cnn(offset + kjhyst_a)) >= 0) then
+          aero_state%apa%particle(i_part)%water_hyst_leg &
+               = nint(cnn(offset + kjhyst_a))
+       end if
 
        ! handle water specially
        ! convert kg(water)/m^3(air) to m^3(water)

@@ -21,7 +21,9 @@ RUN dnf -y update \
     && dnf clean all
 
 # Build MOSAIC with the same gfortran so its .mod files are ABI-compatible.
-ARG MOSAIC_BRANCH=partmc-library
+# TEMPORARY: the MOSAIC branch with mosaic_bin_status (open-atmos/MOSAIC
+# PR "status flags"); switch back, or set MOSAIC_COMMIT, once it is merged
+ARG MOSAIC_BRANCH=status-flags
 RUN git clone --depth 1 --branch ${MOSAIC_BRANCH} \
         https://github.com/open-atmos/mosaic.git /mosaic-src \
     && cd /mosaic-src/MOSAIC_v2 \

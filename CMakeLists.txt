@@ -17,9 +17,9 @@ endif()
 
 set(PACKAGE_BUGREPORT "mwest@illinois.edu")
 set(PACKAGE_NAME "PartMC")
-set(PACKAGE_STRING "PartMC 2.8.0")
+set(PACKAGE_STRING "PartMC 2.9.0")
 set(PACKAGE_TARNAME "partmc")
-set(PACKAGE_VERSION "2.8.0")
+set(PACKAGE_VERSION "2.9.0")
 
 ######################################################################
 # options
@@ -31,6 +31,7 @@ option(ENABLE_TCHEM "Enable TChem chemistry support" OFF)
 option(ENABLE_MPI "Enable MPI parallel support" OFF)
 option(ENABLE_SUNDIALS "Enable SUNDIALS solver for condensation support" OFF)
 option(ENABLE_C_SORT "Enable C sorting routines" OFF)
+option(ENABLE_QUADPACK "Enable QUADPACK for numerical integration (dry dep)" OFF)
 
 ######################################################################
 # CPack
@@ -180,6 +181,25 @@ if(ENABLE_SUNDIALS)
 endif()
 
 ######################################################################
+# QUADPACK
+
+if (ENABLE_QUADPACK)
+  find_path(QUADPACK_INCLUDE_DIR quadpack_double.mod
+    DOC "QUADPACK include directory"
+    PATHS $ENV{QUADPACK_HOME}/include)
+  find_library(QUADPACK_LIB quadpack
+    DOC "QUADPACK library"
+    PATHS $ENV{QUADPACK_HOME}/lib)
+  if(EXISTS "${QUADPACK_INCLUDE_DIR}/quadpack_double.mod" AND EXISTS "${QUADPACK_LIB}")
+      include_directories(${QUADPACK_INCLUDE_DIR})
+      add_definitions(-DPMC_USE_QUADPACK)
+  else()
+      message(WARNING "QUADPACK library not found - disabling QUADPACK support")
+      set(ENABLE_QUADPACK OFF)
+  endif()
+endif()
+
+######################################################################
 # tests
 
 enable_testing()
@@ -198,12 +218,13 @@ if(ENABLE_SUNDIALS)
 endif()
 add_test(test_emission ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh emission)
 add_test(test_fractal ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh fractal)
+add_test(test_freezing ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh freezing)
 add_test(test_loss ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh loss)
-add_test(test_nucleate ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh nucleate)
 add_test(test_mixing_state ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh mixing_state)
 if(ENABLE_MOSAIC)
   add_test(test_mosaic ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh mosaic)
 endif()
+add_test(test_nucleate ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh nucleate)
 if(ENABLE_MPI)
   add_test(test_parallel ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh parallel)
 endif()
@@ -234,6 +255,8 @@ add_library(partmclib src/aero_state.F90 src/integer_varray.F90
   src/netcdf.F90 src/aero_info.F90 src/aero_info_array.F90
   src/nucleate.F90 src/condense.F90 src/fractal.F90 src/chamber.F90
   src/camp_interface.F90 src/photolysis.F90 src/sys.F90
+  src/ice_nucleation.F90
+  src/run_modal.F90
   src/tchem_interface.F90
   src/aero_component.F90
   ${SUNDIALS_SRC} ${GSL_SRC} ${TCHEM_SRC}
@@ -241,7 +264,7 @@ add_library(partmclib src/aero_state.F90 src/integer_varray.F90
 
 target_link_libraries(partmclib ${NETCDF_LIBS} ${SUNDIALS_LIBS}
   ${MOSAIC_LIB} ${GSL_LIBS} ${CAMP_LIB} ${TCHEM_LIB} ${YAML_LIB}
-  ${KOKKOS_LIB} ${KOKKOSKERNEL_LIB} ${TINES_LIB} ${CPP_LIB} ${LAPACK_LIB})
+  ${KOKKOS_LIB} ${KOKKOSKERNEL_LIB} ${TINES_LIB} ${CPP_LIB} ${LAPACK_LIB} ${QUADPACK_LIB})
 
 if (ENABLE_TCHEM)
    find_package(OpenMP REQUIRED)
@@ -259,6 +282,11 @@ if (ENABLE_TCHEM_GPU)
    add_link_options(${OpenMP_CXX_FLAGS})
    set_target_properties(partmclib PROPERTIES LINKER_LANGUAGE CXX)
 endif()
+
+######################################################################
+# getopt library (third-party command-line parsing for the tools)
+
+add_library(partmc_getopt STATIC src/getopt.F90)
 
 ######################################################################
 # partmc executable
@@ -287,46 +315,58 @@ add_executable(test_bidisperse_extract
 target_link_libraries(test_bidisperse_extract ${NETCDF_LIBS})
 
 ######################################################################
+# test_freezing_extract
+
+add_executable(test_freezing_extract
+  test/freezing/test_freezing_extract.F90)
+
+target_link_libraries(test_freezing_extract ${NETCDF_LIBS} partmclib
+  partmc_getopt)
+
+######################################################################
+# test_freezing_theoretical
+
+add_executable(test_freezing_theoretical
+  test/freezing/test_freezing_theoretical.F90)
+
+target_link_libraries(test_freezing_theoretical partmclib)
+
+######################################################################
 # test_nucleate_ode
 
-add_executable(test_nucleate_ode test/nucleate/test_nucleate_ode.F90
-  src/util.F90 src/constants.F90 src/sys.F90 ${C_SORT_SRC})
+add_executable(test_nucleate_ode test/nucleate/test_nucleate_ode.F90)
+
+target_link_libraries(test_nucleate_ode partmclib)
 
 ######################################################################
 # test_poisson_sample
 
-add_executable(test_poisson_sample test/rand/test_poisson_sample.F90
-  src/util.F90 src/rand.F90 src/constants.F90 src/mpi.F90 ${GSL_SRC}
-  src/sys.F90 ${C_SORT_SRC})
+add_executable(test_poisson_sample test/rand/test_poisson_sample.F90)
 
-target_link_libraries(test_poisson_sample ${GSL_LIBS})
+target_link_libraries(test_poisson_sample partmclib)
 
 ######################################################################
 # test_binomial_sample
 
-add_executable(test_binomial_sample test/rand/test_binomial_sample.F90
-  src/util.F90 src/rand.F90 src/constants.F90 src/mpi.F90 ${GSL_SRC}
-  src/sys.F90 ${C_SORT_SRC})
+add_executable(test_binomial_sample test/rand/test_binomial_sample.F90)
 
-target_link_libraries(test_binomial_sample ${GSL_LIBS})
+target_link_libraries(test_binomial_sample partmclib)
 
 ######################################################################
 # test_fractal_self_preserve
 
 add_executable(test_fractal_self_preserve
-  test/fractal/test_fractal_self_preserve.F90
-  src/getopt.F90)
+  test/fractal/test_fractal_self_preserve.F90)
 
-target_link_libraries(test_fractal_self_preserve partmclib)
+target_link_libraries(test_fractal_self_preserve partmclib partmc_getopt)
 
 ######################################################################
 # test_fractal_dimless_time
 
 add_executable(test_fractal_dimless_time
-  test/fractal/test_fractal_dimless_time.F90
-  src/getopt.F90)
+  test/fractal/test_fractal_dimless_time.F90)
 
-target_link_libraries(test_fractal_dimless_time partmclib)
+target_link_libraries(test_fractal_dimless_time partmclib partmc_getopt)
 
 ######################################################################
 # test_fractal_radii_conversion
@@ -361,45 +401,42 @@ target_link_libraries(bin_average_size partmclib)
 ######################################################################
 # extract_aero_*
 
-add_executable(extract_aero_particles
-  src/extract_aero_particles.F90 src/getopt.F90)
-target_link_libraries(extract_aero_particles partmclib)
+add_executable(extract_aero_particles src/extract_aero_particles.F90)
+target_link_libraries(extract_aero_particles partmclib partmc_getopt)
 
-add_executable(extract_aero_size src/extract_aero_size.F90
-  src/getopt.F90)
-target_link_libraries(extract_aero_size partmclib)
+add_executable(extract_aero_size src/extract_aero_size.F90)
+target_link_libraries(extract_aero_size partmclib partmc_getopt)
 
-add_executable(extract_aero_time src/extract_aero_time.F90
-  src/getopt.F90)
-target_link_libraries(extract_aero_time partmclib)
+add_executable(extract_aero_time src/extract_aero_time.F90)
+target_link_libraries(extract_aero_time partmclib partmc_getopt)
 
-add_executable(extract_gas src/extract_gas.F90 src/getopt.F90)
-target_link_libraries(extract_gas partmclib)
+add_executable(extract_gas src/extract_gas.F90)
+target_link_libraries(extract_gas partmclib partmc_getopt)
 
-add_executable(extract_env src/extract_env.F90 src/getopt.F90)
-target_link_libraries(extract_env partmclib)
+add_executable(extract_env src/extract_env.F90)
+target_link_libraries(extract_env partmclib partmc_getopt)
 
 ######################################################################
 # extract_sectional_*
 
 add_executable(extract_sectional_aero_size
-  src/extract_sectional_aero_size.F90 src/getopt.F90)
-target_link_libraries(extract_sectional_aero_size partmclib)
+  src/extract_sectional_aero_size.F90)
+target_link_libraries(extract_sectional_aero_size partmclib partmc_getopt)
 
 add_executable(extract_sectional_aero_time
-  src/extract_sectional_aero_time.F90 src/getopt.F90)
-target_link_libraries(extract_sectional_aero_time partmclib)
+  src/extract_sectional_aero_time.F90)
+target_link_libraries(extract_sectional_aero_time partmclib partmc_getopt)
 
 ######################################################################
 # numeric_*
 
-add_executable(numeric_diff src/numeric_diff.F90 src/getopt.F90)
-target_link_libraries(numeric_diff partmclib)
+add_executable(numeric_diff src/numeric_diff.F90)
+target_link_libraries(numeric_diff partmclib partmc_getopt)
 
 add_executable(numeric_average src/numeric_average.F90)
 
 ######################################################################
-# scenarios/1_urban_plume/urban_plum_process
+# scenarios/1_urban_plume/urban_plume_process
 
 add_executable(urban_plume_process
   scenarios/1_urban_plume/urban_plume_process.F90)
@@ -411,5 +448,12 @@ target_link_libraries(urban_plume_process partmclib)
 add_executable(chamber_process
   scenarios/4_chamber/chamber_process.F90)
 target_link_libraries(chamber_process partmclib)
+
+######################################################################
+# scenarios/7_drydep/drydep_modal_process
+
+add_executable(drydep_modal_process
+  scenarios/7_drydep/drydep_modal_process.F90)
+target_link_libraries(drydep_modal_process partmclib)
 
 ######################################################################

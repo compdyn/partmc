@@ -262,7 +262,7 @@ contains
 
     ! compute aerosol conversion factors
     do i_spec = 1,aero_data_n_spec(aero_data)
-       ! converts m^3(species) to nmol(species)/m^3(air)
+       ! converts m^3(species) to umol(species)/m^3(air)
        conv_fac(i_spec) = 1.0d6 * aero_data%density(i_spec) &
             / aero_data%molec_weight(i_spec)
     enddo
@@ -304,8 +304,7 @@ contains
        do i_spec = 1,aero_data_n_spec(aero_data)
           i_spec_mosaic = aero_data%mosaic_index(i_spec)
           if (i_spec_mosaic > 0) then
-             ! convert m^3(species) to nmol(species)/m^3(air)
-!             aer(i_spec_mosaic, 3, i_part) &   ! nmol/m^3(air)
+             ! convert m^3(species) to umol(species)/m^3(air)
               cnn(offset + kwater_a + i_spec_mosaic) &
                   = aero_state%apa%particle(i_part)%vol(i_spec) &
                   * conv_fac(i_spec) * num_conc
@@ -407,7 +406,7 @@ contains
 
     ! compute aerosol conversion factors
     do i_spec = 1,aero_data_n_spec(aero_data)
-       ! converts m^3(species) to nmol(species)/m^3(air)
+       ! converts m^3(species) to umol(species)/m^3(air)
        conv_fac(i_spec) = 1.0d6 * aero_data%density(i_spec) &
             / aero_data%molec_weight(i_spec)
     enddo
@@ -446,10 +445,10 @@ contains
        do i_spec = 1,aero_data_n_spec(aero_data)
           i_spec_mosaic = aero_data%mosaic_index(i_spec)
           if (i_spec_mosaic > 0) then
+             ! convert umol(species)/m^3(air) to m^3(species)
              aero_state%apa%particle(i_part)%vol(i_spec) = &
-                cnn(offset +  kwater_a + i_spec_mosaic) / (conv_fac(i_spec) * num_conc)
-                  ! convert nmol(species)/m^3(air) to m^3(species)
-!                  aer(i_spec_mosaic, 3, i_part) / (conv_fac(i_spec) * num_conc)
+                  cnn(offset + kwater_a + i_spec_mosaic) &
+                  / (conv_fac(i_spec) * num_conc)
           end if
        end do
        ! MOSAIC returns jhyst_undefined (-1) for particles that it did
@@ -582,8 +581,17 @@ contains
       call SolarZenithAngle
     end if
 
+     ! it = 1 on every call. MOSAIC v2 updates its temperature-dependent
+     ! constants on every call whatever it is; with mhyst_uporlo_jhyst, it
+     ! only gates the mass-balance messages (printed while it <= 48)
      it = 1
-     jaerosolstate = 0 
+     jaerosolstate = 0
+     ! intent(inout) in MOSAIC, and not set there for particles that it
+     ! does not process
+     dp_wet_a = 0d0
+     iter_MESA = 0
+     aH2O_a = 0d0
+     gam_ratio = 0d0
      call IntegrateChemistry( it,          & !intent-ins
          jaerosolstate, dp_wet_a,         & !intent-inouts
           aH2O_a, gam_ratio, iter_mesa     ) !intent-outs

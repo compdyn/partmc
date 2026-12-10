@@ -78,6 +78,10 @@ contains
         end subroutine
     end interface
 
+    ! local variables
+    integer :: i_spec
+    character(len=:), allocatable :: unmapped_names
+
     m_partmc_mosaic = 100
 
     call init_data_modules  ! initialize indices and vars
@@ -143,6 +147,24 @@ contains
     ! ensure H2O is a valid species
     call assert_msg(111041803, aero_data%i_water > 0, &
          "MOSAIC requires H2O as an aerosol species")
+
+    ! warn about species that MOSAIC does not know: they are not
+    ! passed to MOSAIC, so they are invisible to it (they do not
+    ! contribute to the particle size, chemistry, or optical properties
+    ! within MOSAIC) and are passed through unchanged
+    unmapped_names = ""
+    do i_spec = 1,aero_data_n_spec(aero_data)
+       if ((aero_data%mosaic_index(i_spec) == 0) &
+            .and. (i_spec /= aero_data%i_water)) then
+          unmapped_names = unmapped_names // " " &
+               // trim(aero_data%name(i_spec))
+       end if
+    end do
+    if (len(unmapped_names) > 0) then
+       call warn_msg(735226416, "aerosol species invisible to MOSAIC " &
+            // "(they do not contribute to particle size, chemistry, " &
+            // "or optical properties within MOSAIC):" // unmapped_names)
+    end if
 
 #endif
 

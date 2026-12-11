@@ -25,7 +25,7 @@ RUN dnf -y update \
 # MOSAIC_COMMIT pins the version, so that CI results change only with a
 # change in this repository; update it when MOSAIC changes.
 ARG MOSAIC_BRANCH=partmc-library
-ARG MOSAIC_COMMIT=2c5e006ba72bed4d771680f217751b1470f62c33
+ARG MOSAIC_COMMIT=aabcc23bafa92914dcf0e8c8f528ebe2763b6ede
 RUN git clone --branch ${MOSAIC_BRANCH} \
         https://github.com/open-atmos/mosaic.git /mosaic-src \
     && cd /mosaic-src \

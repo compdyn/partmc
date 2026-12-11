@@ -17,6 +17,27 @@ module pmc_mosaic
   use pmc_output
   use pmc_util
 
+  !> What to do with a particle that MOSAIC flags: stop the run.
+  integer, parameter :: MOSAIC_ON_ERROR_STOP = 1
+  !> What to do with a particle that MOSAIC flags: remove it (default).
+  integer, parameter :: MOSAIC_ON_ERROR_REMOVE = 2
+  !> What to do with a particle that MOSAIC flags: keep MOSAIC's
+  !> recovered values.
+  integer, parameter :: MOSAIC_ON_ERROR_KEEP = 3
+
+  !> Number of particles that MOSAIC flagged on this process.
+  integer, save :: mosaic_n_part_flagged = 0
+  !> Number of particles removed because MOSAIC flagged them, on this
+  !> process.
+  integer, save :: mosaic_n_part_removed = 0
+  !> Number of calls in which MOSAIC flagged the whole box (for example,
+  !> the ASTEM step limit), on this process.
+  integer, save :: mosaic_n_box_flagged = 0
+  !> Number of warnings printed about MOSAIC flags on this process.
+  integer, save, private :: n_flag_warnings = 0
+  !> Maximum number of warnings printed about MOSAIC flags per process.
+  integer, parameter, private :: MAX_FLAG_WARNINGS = 10
+
 contains
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
@@ -320,10 +341,11 @@ contains
 
   !> Map all data MOSAIC -> PartMC.
   subroutine mosaic_to_partmc(env_state, aero_data, aero_state, gas_data, &
-       gas_state, uuid)
+       gas_state, uuid, on_error)
 
 #ifdef PMC_USE_MOSAIC
     use module_data_mosaic_main, only: msolar, naer_tot, ngas_max
+    use module_data_mosaic_aero, only: mosaic_bin_status, mosaic_box_status
     use module_data_mosaic_boxmod, only: cnn, &
          cair_mlc, ppb, te, pr_atm, cos_sza, RH, &
          knum_a, kjhyst_a, kwater_a
@@ -342,12 +364,15 @@ contains
     type(gas_state_t), intent(inout) :: gas_state
     !> UUID for this simulation.
     character(len=PMC_UUID_LEN), intent(in) :: uuid
+    !> What to do with particles that MOSAIC flags (MOSAIC_ON_ERROR_STOP,
+    !> MOSAIC_ON_ERROR_REMOVE or MOSAIC_ON_ERROR_KEEP).
+    integer, intent(in) :: on_error
 
 #ifdef PMC_USE_MOSAIC
     ! local variables
     real(kind=dp) :: conv_fac(aero_data_n_spec(aero_data)), num_conc
     integer :: i_part, i_spec, i_spec_mosaic
-    integer :: offset
+    integer :: offset, n_flagged, i_first
     real(kind=dp), allocatable :: reweight_num_conc(:)
 
     ! compute aerosol conversion factors
@@ -410,6 +435,54 @@ contains
 !            water_a(i_part) / aero_data%density(aero_data%i_water) / num_conc
     end do
 
+    ! Conditions that MOSAIC recovered from (they used to stop the
+    ! program). See mosaic_box_status and mosaic_bin_status in MOSAIC's
+    ! module_data_mosaic_aero for the meaning of each bit.
+    if (mosaic_box_status /= 0) then
+       mosaic_n_box_flagged = mosaic_n_box_flagged + 1
+       call assert_msg(245170601, on_error /= MOSAIC_ON_ERROR_STOP, &
+            'MOSAIC flagged the box, status ' &
+            // trim(integer_to_string(mosaic_box_status)))
+       call warn_flags('MOSAIC flagged the box, status ' &
+            // trim(integer_to_string(mosaic_box_status)))
+    end if
+    n_flagged = 0
+    if (allocated(mosaic_bin_status)) then
+       n_flagged = count(mosaic_bin_status(1:aero_state_n_part(aero_state)) &
+            /= 0)
+    end if
+    if (n_flagged > 0) then
+       mosaic_n_part_flagged = mosaic_n_part_flagged + n_flagged
+       do i_first = 1,aero_state_n_part(aero_state)
+          if (mosaic_bin_status(i_first) /= 0) exit
+       end do
+       call assert_msg(245170602, on_error /= MOSAIC_ON_ERROR_STOP, &
+            'MOSAIC flagged ' // trim(integer_to_string(n_flagged)) &
+            // ' particle(s); the first is particle ' &
+            // trim(integer_to_string(i_first)) // ' with status ' &
+            // trim(integer_to_string(mosaic_bin_status(i_first))))
+       if (on_error == MOSAIC_ON_ERROR_REMOVE) then
+          ! Work backwards: removing particle i_part moves the last
+          ! particle into its place, and that one has already been checked.
+          do i_part = aero_state_n_part(aero_state),1,-1
+             if (mosaic_bin_status(i_part) /= 0) then
+                reweight_num_conc(i_part) = reweight_num_conc( &
+                     aero_state_n_part(aero_state))
+                call aero_state_remove_particle_no_info(aero_state, i_part)
+             end if
+          end do
+          reweight_num_conc = reweight_num_conc(1:aero_state_n_part(aero_state))
+          mosaic_n_part_removed = mosaic_n_part_removed + n_flagged
+          call warn_flags('MOSAIC flagged ' // trim(integer_to_string( &
+               n_flagged)) // ' particle(s), removed; the first had status ' &
+               // trim(integer_to_string(mosaic_bin_status(i_first))))
+       else
+          call warn_flags('MOSAIC flagged ' // trim(integer_to_string( &
+               n_flagged)) // ' particle(s), kept; the first had status ' &
+               // trim(integer_to_string(mosaic_bin_status(i_first))))
+       end if
+    end if
+
     ! adjust particles to account for weight changes
     call aero_state_reweight(aero_state, aero_data, reweight_num_conc)
 
@@ -419,13 +492,39 @@ contains
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
+  !> Print a warning about MOSAIC flags, for the first MAX_FLAG_WARNINGS
+  !> only. The counts are in mosaic_n_part_flagged,
+  !> mosaic_n_part_removed and mosaic_n_box_flagged.
+  subroutine warn_flags(msg)
+
+    !> Warning message.
+    character(len=*), intent(in) :: msg
+
+    n_flag_warnings = n_flag_warnings + 1
+    if (n_flag_warnings <= MAX_FLAG_WARNINGS) then
+       call warn_msg(245170603, msg)
+       if (n_flag_warnings == MAX_FLAG_WARNINGS) then
+          call warn_msg(245170604, 'no more warnings about MOSAIC flags ' &
+               // 'will be printed by this process')
+       end if
+    end if
+
+  end subroutine warn_flags
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
   !> Do one timestep with MOSAIC.
   !!
   !! If \c do_optical is set, the aerosol optical properties are also
   !! computed here (mosaic_aero_optical()), from the state after the
   !! chemistry.
+  !!
+  !! MOSAIC flags a particle when it recovers from a condition that
+  !! used to stop the program (for example, zero water in a liquid
+  !! particle). By default such particles are removed and a warning is
+  !! printed; \c on_error can instead keep them or stop the run.
   subroutine mosaic_timestep(env_state, aero_data, aero_state, gas_data, &
-       gas_state, do_optical, uuid)
+       gas_state, do_optical, uuid, on_error)
 
 #ifdef PMC_USE_MOSAIC
     use module_data_mosaic_main, only: msolar
@@ -446,11 +545,14 @@ contains
     logical, intent(in) :: do_optical
     !> UUID for this simulation.
     character(len=PMC_UUID_LEN), intent(in) :: uuid
+    !> What to do with particles that MOSAIC flags: MOSAIC_ON_ERROR_STOP,
+    !> MOSAIC_ON_ERROR_REMOVE (default) or MOSAIC_ON_ERROR_KEEP.
+    integer, intent(in), optional :: on_error
 
 #ifdef PMC_USE_MOSAIC
 
   !Local variables
-  integer :: it
+  integer :: it, use_on_error
   integer, allocatable :: jaerosolstate(:)
   integer, allocatable :: iter_MESA(:)
   real(kind=dp), allocatable :: dp_wet_a(:)
@@ -508,8 +610,14 @@ contains
             aero_state, gas_data, gas_state)
     end if
 
+    use_on_error = MOSAIC_ON_ERROR_REMOVE
+    if (present(on_error)) use_on_error = on_error
+    call assert_msg(245170605, (use_on_error == MOSAIC_ON_ERROR_STOP) &
+         .or. (use_on_error == MOSAIC_ON_ERROR_REMOVE) &
+         .or. (use_on_error == MOSAIC_ON_ERROR_KEEP), &
+         'unknown on_error value ' // trim(integer_to_string(use_on_error)))
     call mosaic_to_partmc(env_state, aero_data, aero_state, gas_data, &
-         gas_state, uuid)
+         gas_state, uuid, use_on_error)
 #endif
 
   end subroutine mosaic_timestep

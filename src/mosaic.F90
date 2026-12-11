@@ -178,16 +178,13 @@ contains
   subroutine mosaic_cleanup()
 
 #ifdef PMC_USE_MOSAIC
-    use module_data_mosaic_boxmod, only: cnn, lun_aer, lun_aer_status, &
-         aer_output, species, emission, emit
+    ! MOSAIC function interfaces
+    interface
+       subroutine mosaic_deallocate_memory()
+       end subroutine mosaic_deallocate_memory
+    end interface
 
-    if (allocated(cnn))            deallocate(cnn)
-    if (allocated(lun_aer))        deallocate(lun_aer)
-    if (allocated(lun_aer_status)) deallocate(lun_aer_status)
-    if (allocated(aer_output))     deallocate(aer_output)
-    if (allocated(species))        deallocate(species)
-    if (allocated(emission))       deallocate(emission)
-    if (allocated(emit))           deallocate(emit)
+    call mosaic_deallocate_memory()
 #endif
 
   end subroutine mosaic_cleanup
@@ -203,7 +200,6 @@ contains
     use module_data_mosaic_boxmod, only: tbeg_sec, dt_sec, &
          RH, te, pr_atm, cair_mlc, cair_molm3, ppb, cnn, &
          dt_min, tcur_sec, tmid_sec, told_sec, &
-         lun_aer, lun_aer_status, aer_output, species, emission, emit, &
          knum_a, kjhyst_a, kwater_a, kdpdry_a, ksigmag_a
     use module_data_mosaic_main, only: naerbin, naer_tot, ngas_max, &
          naer_max, ntot_max, ntot_used, naerbin_used
@@ -235,6 +231,8 @@ contains
         subroutine mosaic_allocate_memory(init_flag)
           integer, optional :: init_flag
         end subroutine
+        subroutine mosaic_deallocate_memory()
+        end subroutine mosaic_deallocate_memory
     end interface
 
     ! update time variables
@@ -275,13 +273,7 @@ contains
     ntot_used = ngas_max + nbin_a * naer_tot
     if (nbin_a > naerbin) then
        ! deallocate before reallocating with larger size
-       if (allocated(cnn)) deallocate(cnn)
-       if (allocated(lun_aer)) deallocate(lun_aer)
-       if (allocated(lun_aer_status)) deallocate(lun_aer_status)
-       if (allocated(aer_output)) deallocate(aer_output)
-       if (allocated(species)) deallocate(species)
-       if (allocated(emission)) deallocate(emission)
-       if (allocated(emit)) deallocate(emit)
+       call mosaic_deallocate_memory()
        naerbin = nbin_a
        naer_max = naer_tot * naerbin
        ntot_max = ngas_max + naer_max

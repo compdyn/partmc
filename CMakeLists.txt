@@ -91,7 +91,8 @@ if(ENABLE_MOSAIC)
   option(ENABLE_OPT_MULTI_WAVELENGTH
          "Enable MOSAIC multiple wavelength for optical calculations" OFF)
   if(ENABLE_OPT_MULTI_WAVELENGTH)
-    add_definitions(-DPMC_USE_MOSAIC_MULTI_OPT)
+    message(FATAL_ERROR "ENABLE_OPT_MULTI_WAVELENGTH is not supported with "
+      "MOSAIC v2, which has no multi-wavelength optics routine")
   endif()
 endif()
 

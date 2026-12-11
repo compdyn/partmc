@@ -1,13 +1,13 @@
 run_type particle               # particle-resolved run
 output_prefix out/camp   # prefix of output files
 n_repeat 1                      # number of Monte Carlo repeats
-n_part 1000                    # total number of particles
+n_part 1                        # total number of particles
 restart no                      # whether to restart from saved state (yes/no)
 do_select_weighting no          # whether to select weighting explicitly (yes/no)
 
-t_max 86400                    # total simulation time (s)
+t_max 1200                     # total simulation time (s)
 del_t 10                        # timestep (s)
-t_output 200                   # output interval (0 disables) (s)
+t_output 10                   # output interval (0 disables) (s)
 t_progress 600                  # progress printing interval (0 disables) (s)
 
 do_camp_chem yes                # whether to use CAMP for chemistry
@@ -39,7 +39,7 @@ do_condensation no              # whether to do condensation (yes/no)
 do_mosaic no                   # whether to do MOSAIC (yes/no)
 do_nucleation no                # whether to do nucleation (yes/no)
 
-rand_init 0                     # random initialization (0 to use time)
+rand_init 3                     # random seed (n_part is Poisson-sampled; seed 3 gives exactly 1 particle)
 allow_doubling no             # whether to allow doubling (yes/no)
 allow_halving no               # whether to allow halving (yes/no)
 record_removals yes             # whether to record particle removals (yes/no)

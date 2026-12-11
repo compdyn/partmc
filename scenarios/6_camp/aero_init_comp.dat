@@ -1,6 +1,17 @@
 #                      mass fractions
-one_layer.shikimic_acid_aero.shikimic_acid  0.25
-two_layer.shikimic_acid_aero.shikimic_acid  0.25
-three_layer.shikimic_acid_aero.shikimic_acid  0.25
-four_layer.shikimic_acid_aero.ozone_aero 0.01
-four_layer.shikimic_acid_aero.shikimic_acid 0.24
+# Particle radius R = 0.9 um (diam 1.8e-6 in aero_init_dist.dat).
+# Note: the KM-GAP base case uses r_p = 1800 nm.
+# one_layer .. four_layer: bulk layers of equal thickness (~225 nm each)
+#   spanning r = 0 .. R - 1 nm.
+# five_layer: 1 nm sorption layer at the surface. Its ozone_aero is held
+#   constant by CAMP ("constant species" in aerosol_representation.json) at
+#   the Henry's-law surface-bulk equilibrium concentration
+#     c_s = H * p_O3 = 1.8e-4 mol cm-3 atm-1 * 40e-9 atm = 4.34e12 cm-3
+#   i.e. m_O3 = c_s * V_5 * M_O3 / N_A = 3.51e-27 kg (~0.044 molecules).
+# Bulk layers start with no ozone, as in KM-GAP.
+one_layer.shikimic_acid_aero.shikimic_acid    1.557297e-02
+two_layer.shikimic_acid_aero.shikimic_acid    1.090108e-01
+three_layer.shikimic_acid_aero.shikimic_acid  2.958865e-01
+four_layer.shikimic_acid_aero.shikimic_acid   5.762001e-01
+five_layer.shikimic_acid_aero.shikimic_acid   3.329631e-03
+five_layer.shikimic_acid_aero.ozone_aero      7.570529e-13

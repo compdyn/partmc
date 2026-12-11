@@ -27,7 +27,7 @@
       "name" : "ozone_aero",
       "type" : "CHEM_SPEC",
       "phase" : "AEROSOL",
-      "absolute integration tolerance" : 1.0E-22,
+      "absolute integration tolerance" : 1.0E-32,
       "density [kg m-3]" : 1800.0,
       "molecular weight [kg mol-1]" : 0.048,
       "description" : "Ozone in the aerosol phase",

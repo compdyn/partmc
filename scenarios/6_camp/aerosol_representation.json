@@ -4,6 +4,9 @@
       "name" : "PartMC single particle",
       "type" : "AERO_REP_SINGLE_PARTICLE",
       "maximum computational particles" : 1200,
+      "constant species" : [
+              "five_layer.shikimic_acid_aero.ozone_aero"
+      ],
       "layers": [
               {
                       "name": "one_layer",
@@ -32,6 +35,13 @@
                               "shikimic_acid_aero"
                       ],
                       "covers": "three_layer"
+              },
+              {
+                      "name": "five_layer",
+                      "phases": [
+                              "shikimic_acid_aero"
+                      ],
+                      "covers": "four_layer"
               }
       ]
     }

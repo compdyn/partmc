@@ -776,6 +776,7 @@ contains
     type(camp_state_t), pointer :: camp_state
     type(camp_state_t), pointer :: camp_pre_aero_state, camp_post_aero_state
     type(camp_env_state_t) :: camp_env_state
+    character(len=512) :: camp_stats_filename
 #endif
  
     time = i_time * run_part_opt%del_t
@@ -841,10 +842,12 @@ contains
 
     if (run_part_opt%do_camp_chem) then
 #ifdef PMC_USE_CAMP
+       call make_filename(camp_stats_filename, run_part_opt%output_prefix, &
+            "_camp_solver_stats.txt", i_repeat=run_part_opt%i_repeat)
        call pmc_camp_interface_solve(camp_core, camp_state, &
             camp_pre_aero_state, camp_post_aero_state, env_state, &
             aero_data, aero_state, gas_data, gas_state, photolysis, &
-            run_part_opt%del_t)
+            run_part_opt%del_t, camp_stats_filename, time, run_part_opt%uuid)
 #endif
     end if
 

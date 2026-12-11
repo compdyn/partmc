@@ -33,7 +33,8 @@ contains
   !> Run the CAMP module for the current PartMC state
   subroutine pmc_camp_interface_solve(camp_core, camp_state, &
           camp_pre_aero_state, camp_post_aero_state, env_state, aero_data, &
-          aero_state, gas_data, gas_state, photolysis, del_t)
+          aero_state, gas_data, gas_state, photolysis, del_t, &
+          stats_filename, simulation_time, run_uuid)
 
     !> CAMP core
     type(camp_core_t), intent(in) :: camp_core
@@ -57,10 +58,18 @@ contains
     type(photolysis_t), intent(inout) :: photolysis
     !> Time step (s)
     real(kind=dp), intent(in) :: del_t
+    !> File for solver statistics
+    character(len=*), intent(in) :: stats_filename
+    !> Simulation time at the end of the timestep (s)
+    real(kind=dp), intent(in) :: simulation_time
+    !> Simulation identifier
+    character(len=*), intent(in) :: run_uuid
 
     integer :: i_part
     real(kind=dp) :: num_conc
     integer :: camp_state_size
+    integer :: stats_unit, ios
+    character(len=512) :: io_message
     type(solver_stats_t), target :: solver_stats
     type(camp_state_t) :: camp_state_pre_aero
 
@@ -82,6 +91,18 @@ contains
 
     ! Solve the multi-phase chemical system
     call camp_core%solve(camp_state, del_t, solver_stats = solver_stats)
+
+    open(newunit=stats_unit, file=stats_filename, status='unknown', &
+         position='append', action='write', iostat=ios, iomsg=io_message)
+    call assert_msg(878591402, ios == 0, 'Unable to open solver statistics file ' &
+         // trim(stats_filename) // ': ' // trim(io_message))
+    write(stats_unit,*) 'Run UUID: ', trim(run_uuid)
+    write(stats_unit,*) 'Simulation time at end of timestep [s]: ', simulation_time
+    call solver_stats%print(stats_unit)
+    write(stats_unit,*)
+    close(stats_unit, iostat=ios, iomsg=io_message)
+    call assert_msg(878591403, ios == 0, 'Unable to close solver statistics file ' &
+         // trim(stats_filename) // ': ' // trim(io_message))
 
     call assert_msg(592148911, solver_stats%status_code == 0, &
          "Solver failed for aerosol-phase with code "// &

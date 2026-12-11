@@ -73,7 +73,7 @@ contains
         RH, te, pr_atm, cair_mlc, cair_molm3, ppb
     use module_data_mosaic_aero, only: mcoag_flag1, nbin_a_max, &
          mSIZE_FRAMEWORK, mhyst_method, mUNSTRUCTURED, mhyst_uporlo_jhyst, &
-         maeroptic_aero
+         maeroptic_aero, ipmcmos_aero
     use module_data_mosaic_constants, only: avogad
     use module_mosaic_init_aerpar, only: mosaic_init_aer_params
 #endif
@@ -109,6 +109,12 @@ contains
     ntot_max = ngas_max + naer_max
     nbin_a_max = naerbin
     call mosaic_allocate_memory()
+    ! use the PartMC-MOSAIC species densities and hygroscopicities in
+    ! mosaic_init_aer_params (in particular an OC density of 1000 kg/m^3,
+    ! not 1400 kg/m^3); the library normally copies this flag from the
+    ! input file in readinputfile(), which PartMC does not call, so
+    ! without this line it is not set
+    ipmcmos_aero = 1
     call mosaic_init_aer_params  ! initialize mw_aer_mac, dens_aer_mac, etc.
 
     ! parameters
@@ -250,7 +256,7 @@ contains
 
     ! compute aerosol conversion factors
     do i_spec = 1,aero_data_n_spec(aero_data)
-       ! converts m^3(species) to nmol(species)/m^3(air)
+       ! converts m^3(species) to umol(species)/m^3(air)
        conv_fac(i_spec) = 1.0d6 * aero_data%density(i_spec) &
             / aero_data%molec_weight(i_spec)
     enddo
@@ -292,8 +298,7 @@ contains
        do i_spec = 1,aero_data_n_spec(aero_data)
           i_spec_mosaic = aero_data%mosaic_index(i_spec)
           if (i_spec_mosaic > 0) then
-             ! convert m^3(species) to nmol(species)/m^3(air)
-!             aer(i_spec_mosaic, 3, i_part) &   ! nmol/m^3(air)
+             ! convert m^3(species) to umol(species)/m^3(air)
               cnn(offset + kwater_a + i_spec_mosaic) &
                   = aero_state%apa%particle(i_part)%vol(i_spec) &
                   * conv_fac(i_spec) * num_conc
@@ -372,7 +377,7 @@ contains
 
     ! compute aerosol conversion factors
     do i_spec = 1,aero_data_n_spec(aero_data)
-       ! converts m^3(species) to nmol(species)/m^3(air)
+       ! converts m^3(species) to umol(species)/m^3(air)
        conv_fac(i_spec) = 1.0d6 * aero_data%density(i_spec) &
             / aero_data%molec_weight(i_spec)
     enddo
@@ -410,13 +415,18 @@ contains
        do i_spec = 1,aero_data_n_spec(aero_data)
           i_spec_mosaic = aero_data%mosaic_index(i_spec)
           if (i_spec_mosaic > 0) then
+             ! convert umol(species)/m^3(air) to m^3(species)
              aero_state%apa%particle(i_part)%vol(i_spec) = &
-                cnn(offset +  kwater_a + i_spec_mosaic) / (conv_fac(i_spec) * num_conc)
-                  ! convert nmol(species)/m^3(air) to m^3(species)
-!                  aer(i_spec_mosaic, 3, i_part) / (conv_fac(i_spec) * num_conc)
+                  cnn(offset + kwater_a + i_spec_mosaic) &
+                  / (conv_fac(i_spec) * num_conc)
           end if
        end do
-       aero_state%apa%particle(i_part)%water_hyst_leg = nint(cnn(offset +  kjhyst_a)) !jhyst_leg(i_part)
+       ! MOSAIC returns jhyst_undefined (-1) for particles that it did
+       ! not process (no_aerosol); these keep their hysteresis leg
+       if (nint(cnn(offset + kjhyst_a)) >= 0) then
+          aero_state%apa%particle(i_part)%water_hyst_leg &
+               = nint(cnn(offset + kjhyst_a))
+       end if
 
        ! handle water specially
        ! convert kg(water)/m^3(air) to m^3(water)
@@ -577,8 +587,17 @@ contains
       call SolarZenithAngle
     end if
 
+     ! it = 1 on every call. MOSAIC v2 updates its temperature-dependent
+     ! constants on every call whatever it is; with mhyst_uporlo_jhyst, it
+     ! only gates the mass-balance messages (printed while it <= 48)
      it = 1
-     jaerosolstate = 0 
+     jaerosolstate = 0
+     ! intent(inout) in MOSAIC, and not set there for particles that it
+     ! does not process
+     dp_wet_a = 0d0
+     iter_MESA = 0
+     aH2O_a = 0d0
+     gam_ratio = 0d0
      call IntegrateChemistry( it,          & !intent-ins
          jaerosolstate, dp_wet_a,         & !intent-inouts
           aH2O_a, gam_ratio, iter_mesa     ) !intent-outs
@@ -730,6 +749,19 @@ contains
 
     ! per-particle Mie calculation at 550 nm, then map results -> PartMC
     do i_part = 1,n_part
+       if (Dp_wet_a(i_part) <= 0.0_r8) then
+          ! MOSAIC did not process this particle (no_aerosol: no dry mass
+          ! of species MOSAIC knows, or below its mass cutoff), so it has no
+          ! wet diameter, and the Mie driver would compute
+          ! dp_core_a/Dp_wet_a = 0/0. Such a particle has no optical effect.
+          aero_state%apa%particle(i_part)%absorb_cross_sect = 0d0
+          aero_state%apa%particle(i_part)%scatter_cross_sect = 0d0
+          aero_state%apa%particle(i_part)%asymmetry = 0d0
+          aero_state%apa%particle(i_part)%refract_shell = (0d0, 0d0)
+          aero_state%apa%particle(i_part)%refract_core = (0d0, 0d0)
+          aero_state%apa%particle(i_part)%core_vol = 0d0
+          cycle
+       end if
        vlambc = 0.550d0 ! wavelength (um)
        call miedriver(Dp_wet_a(i_part), dp_core_a(i_part), &
             ri_shell_a(i_part), ri_core_a(i_part), vlambc, &

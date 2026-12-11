@@ -16,16 +16,20 @@ RUN dnf -y update \
         tcsh \
         git \
         netcdf-fortran-devel \
+        netcdf \
         gsl-devel \
         cmake \
     && dnf clean all
 
 # Build MOSAIC with the same gfortran so its .mod files are ABI-compatible.
-# TEMPORARY: the MOSAIC branch with mosaic_deallocate_memory (open-atmos/MOSAIC
-# PR "deallocate memory"); switch back, or set MOSAIC_COMMIT, once it is merged
-ARG MOSAIC_BRANCH=deallocate-memory
-RUN git clone --depth 1 --branch ${MOSAIC_BRANCH} \
+# MOSAIC_COMMIT pins the version, so that CI results change only with a
+# change in this repository; update it when MOSAIC changes.
+ARG MOSAIC_BRANCH=partmc-library
+ARG MOSAIC_COMMIT=aabcc23bafa92914dcf0e8c8f528ebe2763b6ede
+RUN git clone --branch ${MOSAIC_BRANCH} \
         https://github.com/open-atmos/mosaic.git /mosaic-src \
+    && cd /mosaic-src \
+    && git checkout ${MOSAIC_COMMIT} \
     && cd /mosaic-src/MOSAIC_v2 \
     && mkdir -p compile \
     && ./compile.sh gfortran

@@ -146,8 +146,11 @@ contains
 
     ! time variables
     dt_sec = del_t                                 ! time-step (s)
-    tbeg_sec = env_state%start_day*24*3600 + &     ! time since the beg of
-         nint(env_state%start_time)                ! year 00:00, UTC (s)
+    ! time since the beginning of the year, 00:00 UTC (s). PartMC counts
+    ! start_day from 1 on 1 January, while MOSAIC counts days from 0 (it puts
+    ! noon on 21 March at day 79.5, for a year that is not a leap year)
+    tbeg_sec = (env_state%start_day - 1)*24*3600 + &
+         nint(env_state%start_time)
 
     ! geographic location
     rlon = deg2rad(env_state%longitude)            ! longitude

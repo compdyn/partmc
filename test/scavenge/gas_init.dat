@@ -1,0 +1,7 @@
+# species     init mixing ratio (ppb)
+SO2             1
+H2O2            0.5
+HNO3            1
+H2SO4           1e-2
+NH3             2
+O3              40

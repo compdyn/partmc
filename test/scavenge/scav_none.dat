@@ -1,0 +1,12 @@
+# time (s)
+# supersat (1)
+# rate_act (s^{-1})
+# rate_int (s^{-1})
+# rate_aq (s^{-1})
+# rate_gas (s^{-1})
+time      0
+supersat  0
+rate_act  2e-4
+rate_int  0
+rate_aq   1e-4
+rate_gas  0

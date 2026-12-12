@@ -1,0 +1,4 @@
+#     dens (kg/m^3)   ions in soln (1)    molec wght (kg/mole)   kappa (1)   abifm_m (1)  abifm_c (1)
+SO4            1800                0                   96d-3      0.65                 0            0
+SALT           2160                0                 58.44d-3      1.1                  0            0
+H2O            1000                0                   18d-3      0                    0            0

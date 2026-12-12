@@ -22,6 +22,7 @@ module pmc_run_part
   use pmc_coagulation_dist
   use pmc_coag_kernel
   use pmc_nucleate
+  use pmc_scavenge
   use pmc_ice_nucleation
   use pmc_mpi
   use pmc_camp_interface
@@ -78,6 +79,10 @@ module pmc_run_part
      logical :: do_nucleation
      !> Whether to do freezing.
      logical :: do_immersion_freezing
+     !> Whether to do wet scavenging and aqueous sulfate production.
+     logical :: do_scavenging = .false.
+     !> Scavenging profile.
+     type(scavenge_t) :: scavenge
      !> The immersion freezing scheme options.
      integer :: immersion_freezing_scheme_type
      !> Slope parameter for the INAS parameterization (singular scheme only).
@@ -339,6 +344,8 @@ contains
          + pmc_mpi_pack_size_logical(val%do_coagulation) &
          + pmc_mpi_pack_size_logical(val%do_nucleation) &
          + pmc_mpi_pack_size_logical(val%do_immersion_freezing) &
+         + pmc_mpi_pack_size_logical(val%do_scavenging) &
+         + pmc_mpi_pack_size_scavenge(val%scavenge) &
          + pmc_mpi_pack_size_integer(val%immersion_freezing_scheme_type) &
          + pmc_mpi_pack_size_real(val%INAS_a) &
          + pmc_mpi_pack_size_real(val%INAS_b) &
@@ -399,6 +406,8 @@ contains
     call pmc_mpi_pack_logical(buffer, position, val%do_coagulation)
     call pmc_mpi_pack_logical(buffer, position, val%do_nucleation)
     call pmc_mpi_pack_logical(buffer, position, val%do_immersion_freezing)
+    call pmc_mpi_pack_logical(buffer, position, val%do_scavenging)
+    call pmc_mpi_pack_scavenge(buffer, position, val%scavenge)
     call pmc_mpi_pack_integer(buffer, position, &
             val%immersion_freezing_scheme_type)
 
@@ -464,6 +473,8 @@ contains
     call pmc_mpi_unpack_logical(buffer, position, val%do_coagulation)
     call pmc_mpi_unpack_logical(buffer, position, val%do_nucleation)
     call pmc_mpi_unpack_logical(buffer, position, val%do_immersion_freezing)
+    call pmc_mpi_unpack_logical(buffer, position, val%do_scavenging)
+    call pmc_mpi_unpack_scavenge(buffer, position, val%scavenge)
     call pmc_mpi_unpack_integer(buffer, position, val%immersion_freezing_scheme_type)
     call pmc_mpi_unpack_real(buffer, position, val%INAS_a)
     call pmc_mpi_unpack_real(buffer, position, val%INAS_b)
@@ -547,6 +558,8 @@ contains
     character(len=PMC_MAX_FILENAME_LEN) :: restart_filename
     integer :: dummy_index, dummy_i_repeat
     real(kind=dp) :: dummy_time, dummy_del_t
+    type(spec_line_t) :: line
+    logical :: eof
     character(len=PMC_MAX_FILENAME_LEN) :: sub_filename
     type(spec_file_t) :: sub_file
     character(len=PMC_MAX_FILENAME_LEN) :: camp_config_filename, &
@@ -787,6 +800,21 @@ contains
        run_part_opt%parallel_coag_type = PARALLEL_COAG_TYPE_LOCAL
     end if
 
+    ! do_scavenging is optional and must come last, so that spec files
+    ! without it are read as before
+    call spec_file_read_line(file, line, eof)
+    if (eof) then
+       run_part_opt%do_scavenging = .false.
+    else
+       call spec_file_check_line_name(file, line, 'do_scavenging')
+       call spec_file_check_line_length(file, line, 1)
+       run_part_opt%do_scavenging = spec_file_string_to_logical(file, &
+            line%data(1))
+    end if
+    if (run_part_opt%do_scavenging) then
+       call spec_file_read_scavenge(file, run_part_opt%scavenge)
+    end if
+
     call spec_file_close(file)
 
   end subroutine spec_file_read_run_part
@@ -885,7 +913,7 @@ contains
     integer, intent(inout) :: progress_n_nuc
 
     real(kind=dp) :: prop_done
-    integer :: n_samp, n_coag, n_emit, n_dil_in, n_dil_out, n_nuc
+    integer :: n_samp, n_coag, n_emit, n_dil_in, n_dil_out, n_nuc, n_scav
     integer :: n_part_before
     integer :: global_n_part, global_n_samp, global_n_coag
     integer :: global_n_emit, global_n_dil_in, global_n_dil_out
@@ -967,6 +995,17 @@ contains
     progress_n_emit = progress_n_emit + n_emit
     progress_n_dil_in = progress_n_dil_in + n_dil_in
     progress_n_dil_out = progress_n_dil_out + n_dil_out
+
+    ! Wet scavenging and in-cloud sulfate come after the other particle
+    ! sources and losses, so that activation is judged on the current
+    ! population, and before the gas and aerosol chemistry, so that the
+    ! new sulfate and the depleted soluble gases are re-equilibrated
+    ! (including ammonium uptake) in the same time step.
+    if (run_part_opt%do_scavenging) then
+       call scavenge_timestep(run_part_opt%scavenge, time, &
+            run_part_opt%del_t, env_state, aero_data, aero_state, gas_data, &
+            gas_state, n_scav)
+    end if
 
     if (run_part_opt%do_camp_chem) then
 #ifdef PMC_USE_CAMP

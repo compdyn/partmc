@@ -1,0 +1,26 @@
+Scavenging Test-case
+====================
+
+This tests wet scavenging and in-cloud aqueous sulfate production
+(do_scavenging) without coagulation, emissions, dilution or gas
+chemistry. The initial population has a mode of large, soluble salt
+particles that activate at 0.3% supersaturation and a mode of small
+sulfate particles that do not.
+
+* run_act: a cloud from 1800 s to 7200 s that removes activated
+  particles at rate_act = 2e-4 s^{-1} and no others. The number of
+  large particles must fall as exp(-rate_act * t) during the cloud
+  and the small particles must be unchanged.
+
+* run_none: the same rates with no cloud (supersat 0). Nothing may
+  change, and the particles must equal those of run_off, which is the
+  same run without do_scavenging.
+
+* run_aq: a cloud with rate_aq = 1e-4 s^{-1}, H2O2 limiting after
+  about 6900 s. SO2 and H2O2 must follow the first-order H2O2-limited
+  solution, the new sulfate must equal the SO2 lost, and it must be
+  shared equally by the activated particles only.
+
+* run_gas: rate_gas = 1e-4 s^{-1} with no cloud. HNO3, H2SO4, NH3,
+  H2O2 and SO2 must fall as exp(-rate_gas * t), O3 must not change,
+  and the particles must be unchanged.

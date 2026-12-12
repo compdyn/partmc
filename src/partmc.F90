@@ -459,6 +459,14 @@ contains
     !!     environment state amongst processes each timestep, to
     !!     ensure a uniform environment
     !!   - \subpage input_format_parallel_coag
+    !! - \b do_scavenging (logical, optional, default \c no): whether
+    !!   to perform wet scavenging of particles and soluble gases and
+    !!   in-cloud aqueous sulfate production. This parameter may only
+    !!   be given last in the file. If \c do_scavenging is \c yes, then
+    !!   the following parameters must also be provided:
+    !!   - \b scavenging_profile (string): name of file from which to
+    !!     read the cloud and scavenging profile --- the file format
+    !!     should be \subpage input_format_scavenge
 
     ! initialize RNG with random seed for UUID generation
     call pmc_srand(0, pmc_mpi_rank())

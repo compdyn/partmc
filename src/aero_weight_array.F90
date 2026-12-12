@@ -698,11 +698,23 @@ contains
     call assert(309191498, size(magnitude) == size(type))
     call assert(588649520, size(magnitude) == size(exponent))
 
+    ! The aero_weight_class dimension is shared with the weight class
+    ! names of aero_data, which can have more entries than the weight
+    ! array (for example, one per mode name when the weighting does not
+    ! specify classes). The unused classes are then left as fill values,
+    ! so only keep the classes that have a valid weighting type.
+    do while (n_class > 1)
+       if (any(type(:, n_class) /= NF90_FILL_INT)) exit
+       n_class = n_class - 1
+    end do
+    call assert_msg(206498215, all(type(:, 1:n_class) /= NF90_FILL_INT), &
+         "missing aerosol weighting types in NetCDF file")
+
     call aero_weight_array_set_sizes(aero_weight_array, n_group, n_class)
 
-    aero_weight_array%weight%type = type
-    aero_weight_array%weight%magnitude = magnitude
-    aero_weight_array%weight%exponent = exponent
+    aero_weight_array%weight%type = type(:, 1:n_class)
+    aero_weight_array%weight%magnitude = magnitude(:, 1:n_class)
+    aero_weight_array%weight%exponent = exponent(:, 1:n_class)
 
   end subroutine aero_weight_array_input_netcdf
 

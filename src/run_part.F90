@@ -545,6 +545,9 @@ contains
     call spec_file_read_logical(file, 'restart', do_restart)
     if (do_restart) then
        call spec_file_read_string(file, 'restart_file', restart_filename)
+       ! the weighting comes from the restart state, and the distributions
+       ! in the input files do not name weight classes
+       read_aero_weight_classes = .false.
     end if
 
     if (.not. do_restart) then

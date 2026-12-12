@@ -14,6 +14,7 @@ module pmc_mosaic
   use pmc_env_state
   use pmc_gas_data
   use pmc_gas_state
+  use pmc_mpi
   use pmc_output
   use pmc_util
 
@@ -81,6 +82,7 @@ contains
     ! local variables
     integer :: i_spec
     character(len=:), allocatable :: unmapped_names
+    logical, save :: already_warned_unmapped = .false.
 
     m_partmc_mosaic = 100
 
@@ -160,10 +162,14 @@ contains
                // trim(aero_data%name(i_spec))
        end if
     end do
-    if (len(unmapped_names) > 0) then
+    ! mosaic_init() runs once per repeat on every rank, so only warn
+    ! once, and only from rank 0
+    if ((pmc_mpi_rank() == 0) .and. (len(unmapped_names) > 0)) then
        call warn_msg(735226416, "aerosol species invisible to MOSAIC " &
             // "(they do not contribute to particle size, chemistry, " &
-            // "or optical properties within MOSAIC):" // unmapped_names)
+            // "or optical properties within MOSAIC):" // unmapped_names &
+            // " (check spelling; MOSAIC species names are case-sensitive)", &
+            already_warned_unmapped)
     end if
 
 #endif

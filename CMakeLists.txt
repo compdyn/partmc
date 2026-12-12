@@ -222,6 +222,7 @@ add_test(test_fractal ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh fractal
 add_test(test_freezing ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh freezing)
 add_test(test_loss ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh loss)
 add_test(test_mixing_state ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh mixing_state)
+add_test(test_dirichlet ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh dirichlet)
 if(ENABLE_MOSAIC)
   add_test(test_mosaic ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh mosaic)
 endif()
@@ -376,6 +377,14 @@ add_executable(test_fractal_radii_conversion
   test/fractal/test_fractal_radii_conversion.F90)
 
 target_link_libraries(test_fractal_radii_conversion partmclib)
+
+######################################################################
+# test_dirichlet_process
+
+add_executable(test_dirichlet_process
+  test/dirichlet/test_dirichlet_process.F90)
+
+target_link_libraries(test_dirichlet_process partmclib)
 
 ######################################################################
 # test_mixing_state_process

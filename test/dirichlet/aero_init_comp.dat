@@ -1,0 +1,6 @@
+#    mass fractions, drawn per particle from a Dirichlet distribution
+dirichlet_concentration 5
+A               0.2
+B               0.3
+C               0.5
+D               0

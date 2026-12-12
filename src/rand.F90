@@ -510,6 +510,86 @@ contains
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
+  !> Returns the logarithm of a Gamma(shape, 1) distributed random
+  !> number.
+  !!
+  !! For <tt>shape >= 1</tt> this uses the method of Marsaglia and
+  !! Tsang (2000, ACM Trans. Math. Softw. 26, 363-372). For <tt>shape
+  !! < 1</tt> it uses <tt>Gamma(shape) = Gamma(shape + 1) *
+  !! U^(1/shape)</tt> with \c U uniform on (0,1], evaluated in log space
+  !! so that very small shapes do not underflow.
+  real(kind=dp) function rand_log_gamma(shape)
+
+    !> Shape parameter (must be positive).
+    real(kind=dp), intent(in) :: shape
+
+    real(kind=dp) :: a, d, c, x, v, u, log_boost
+
+    call assert_msg(530285571, shape > 0d0, &
+         "Gamma shape parameter must be positive")
+    a = shape
+    log_boost = 0d0
+    if (a < 1d0) then
+       u = 1d0 - pmc_random() ! in (0,1]
+       log_boost = log(u) / a
+       a = a + 1d0
+    end if
+    d = a - 1d0 / 3d0
+    c = 1d0 / sqrt(9d0 * d)
+    do
+       x = rand_normal(0d0, 1d0)
+       v = 1d0 + c * x
+       if (v <= 0d0) cycle
+       v = v**3
+       u = 1d0 - pmc_random() ! in (0,1]
+       if (log(u) < 0.5d0 * x**2 + d - d * v + d * log(v)) exit
+    end do
+    rand_log_gamma = log(d * v) + log_boost
+
+  end function rand_log_gamma
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+  !> Generates a Dirichlet distributed random vector with the given
+  !> concentration parameters.
+  !!
+  !! Entries with <tt>alpha(i) = 0</tt> are returned as exactly zero,
+  !! and the remaining entries are positive and sum to one. The mean of
+  !! entry \c i is <tt>alpha(i) / sum(alpha)</tt>.
+  subroutine rand_dirichlet(alpha, val)
+
+    !> Concentration parameters (non-negative, at least one positive).
+    real(kind=dp), intent(in) :: alpha(:)
+    !> Sampled vector.
+    real(kind=dp), intent(out) :: val(size(alpha))
+
+    integer :: i
+    real(kind=dp) :: log_g(size(alpha)), log_max
+
+    call assert_msg(402766843, minval(alpha) >= 0d0, &
+         "Dirichlet parameters must be non-negative")
+    call assert_msg(150359202, maxval(alpha) > 0d0, &
+         "at least one Dirichlet parameter must be positive")
+    log_max = -huge(1d0)
+    do i = 1,size(alpha)
+       if (alpha(i) > 0d0) then
+          log_g(i) = rand_log_gamma(alpha(i))
+          log_max = max(log_max, log_g(i))
+       end if
+    end do
+    do i = 1,size(alpha)
+       if (alpha(i) > 0d0) then
+          val(i) = exp(log_g(i) - log_max)
+       else
+          val(i) = 0d0
+       end if
+    end do
+    val = val / sum(val)
+
+  end subroutine rand_dirichlet
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
   !> Generates a vector of indices for a sample set from a population without
   !> replacement.
   subroutine sample_without_replacement(sample_size, population_size, sample)

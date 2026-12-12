@@ -71,6 +71,9 @@ module pmc_aero_mode
      !> Species fraction standard deviation
      !> [length \c aero_data_n_spec(aero_data)] (1).
      real(kind=dp), allocatable :: vol_frac_std(:)
+     !> Dirichlet concentration parameter for the species volume
+     !> fractions of each particle (1), or zero for fixed fractions.
+     real(kind=dp) :: dirichlet_conc = 0d0
      !> Source number.
      integer :: source
      !> Class number.
@@ -446,6 +449,9 @@ contains
     call assert_msg(756593082, sum(aero_mode%vol_frac_std) == 0d0, &
          "cannot convert species fractions with non-zero standard deviation " &
          // "to binned distributions")
+    call assert_msg(209938466, aero_mode%dirichlet_conc == 0d0, &
+         "cannot convert species fractions with a Dirichlet distribution " &
+         // "to binned distributions")
     do i_spec = 1,aero_data_n_spec(aero_data)
        vol_conc(:,i_spec) = vol_conc_total * aero_mode%vol_frac(i_spec)
     end do
@@ -644,6 +650,12 @@ contains
     integer :: i_sample
     real(kind=dp) :: offset
 
+    if (aero_mode%dirichlet_conc > 0d0) then
+       call rand_dirichlet(aero_mode%dirichlet_conc * aero_mode%vol_frac, vols)
+       vols = vols * total_vol
+       return
+    end if
+
     ! sampling of volume fractions, normalized to sum to 1 by
     ! projecting out the mean direction, and accepted if all
     ! non-negative, otherwise rejected and repeated (accept-reject)
@@ -679,7 +691,8 @@ contains
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
   !> Read volume fractions from a data file.
-  subroutine spec_file_read_vol_frac(file, aero_data, vol_frac, vol_frac_std)
+  subroutine spec_file_read_vol_frac(file, aero_data, vol_frac, vol_frac_std, &
+       dirichlet_conc)
 
     !> Spec file to read mass fractions from.
     type(spec_file_t), intent(inout) :: file
@@ -689,8 +702,10 @@ contains
     real(kind=dp), allocatable, intent(inout) :: vol_frac(:)
     !> Aerosol species volume fraction standard deviations.
     real(kind=dp), allocatable, intent(inout) :: vol_frac_std(:)
+    !> Dirichlet concentration parameter (zero if not given).
+    real(kind=dp), intent(out) :: dirichlet_conc
 
-    integer :: n_species, species, i
+    integer :: n_species, species, i, n_dirichlet
     character(len=SPEC_LINE_MAX_VAR_LEN), allocatable :: species_name(:)
     real(kind=dp), allocatable :: species_data(:,:)
     real(kind=dp) :: tot_vol_frac
@@ -729,6 +744,28 @@ contains
     !! Either all species in a given file must have standard
     !! deviations or none of them can.
     !!
+    !! Alternatively, the composition of each particle can be drawn
+    !! from a Dirichlet distribution by adding a line with the name
+    !! \c dirichlet_concentration and one value, the concentration
+    !! parameter \f$\alpha_0 > 0\f$. For example,
+    !! <pre>
+    !! # species               proportion
+    !! dirichlet_concentration 5
+    !! OC                      0.3
+    !! BC                      0.7
+    !! </pre>
+    !! The species volume fractions \f$v_i\f$ of each particle are then
+    !! Dirichlet distributed with parameters \f$\alpha_0 \bar{v}_i\f$,
+    !! where \f$\bar{v}_i\f$ are the given mass fractions converted to
+    !! normalized volume fractions. The mean volume fractions are
+    !! \f$\bar{v}_i\f$, the variances are \f$\bar{v}_i (1 - \bar{v}_i) /
+    !! (\alpha_0 + 1)\f$, every fraction is non-negative and the
+    !! fractions of each particle sum to one. Species with zero
+    !! proportion are absent from every particle. Small \f$\alpha_0\f$
+    !! gives particles that differ strongly in composition, and large
+    !! \f$\alpha_0\f$ gives nearly identical particles. A Dirichlet
+    !! concentration cannot be combined with standard deviations.
+    !!
     !! See also:
     !!   - \ref spec_file_format --- the input file text format
     !!   - \ref input_format_aero_dist --- the format for a complete
@@ -742,7 +779,17 @@ contains
 
     ! check the data size
     n_species = size(species_data, 1)
-    if (n_species < 1) then
+    n_dirichlet = 0
+    do i = 1,n_species
+       if (trim(species_name(i)) == 'dirichlet_concentration') then
+          n_dirichlet = n_dirichlet + 1
+       end if
+    end do
+    if (n_dirichlet > 1) then
+       call die_msg(781452117, 'file ' // trim(file%name) &
+            // ' must contain at most one dirichlet_concentration line')
+    end if
+    if (n_species - n_dirichlet < 1) then
        call die_msg(628123166, 'file ' // trim(file%name) &
             // ' must contain at least one line of data')
     end if
@@ -758,7 +805,21 @@ contains
     allocate(vol_frac_std(aero_data_n_spec(aero_data)))
     vol_frac = 0d0
     vol_frac_std = 0d0
+    dirichlet_conc = 0d0
     do i = 1,n_species
+       if (trim(species_name(i)) == 'dirichlet_concentration') then
+          dirichlet_conc = species_data(i, 1)
+          if (dirichlet_conc <= 0d0) then
+             call die_msg(640158232, 'dirichlet_concentration in file ' &
+                  // trim(file%name) // ' must be positive')
+          end if
+          if (size(species_data, 2) /= 1) then
+             call die_msg(108775031, 'file ' // trim(file%name) &
+                  // ' cannot give both a dirichlet_concentration' &
+                  // ' and standard deviations')
+          end if
+          cycle
+       end if
        species = aero_data_spec_by_name(aero_data, species_name(i))
        if (species == 0) then
           call die_msg(775942501, 'unknown species ' // trim(species_name(i)) &
@@ -1014,7 +1075,8 @@ contains
        call spec_file_read_string(file, 'mass_frac', mass_frac_filename)
        call spec_file_open(mass_frac_filename, mass_frac_file)
        call spec_file_read_vol_frac(mass_frac_file, aero_data, &
-            aero_mode%vol_frac, aero_mode%vol_frac_std)
+            aero_mode%vol_frac, aero_mode%vol_frac_std, &
+            aero_mode%dirichlet_conc)
        call spec_file_close(mass_frac_file)
 
        call spec_file_read_string(file, 'diam_type', diam_type_str)
@@ -1140,6 +1202,7 @@ contains
          + pmc_mpi_pack_size_real(val%num_conc) &
          + pmc_mpi_pack_size_real_array(val%vol_frac) &
          + pmc_mpi_pack_size_real_array(val%vol_frac_std) &
+         + pmc_mpi_pack_size_real(val%dirichlet_conc) &
          + pmc_mpi_pack_size_integer(val%source) &
          + pmc_mpi_pack_size_integer(val%weight_class)
 
@@ -1170,6 +1233,7 @@ contains
     call pmc_mpi_pack_real(buffer, position, val%num_conc)
     call pmc_mpi_pack_real_array(buffer, position, val%vol_frac)
     call pmc_mpi_pack_real_array(buffer, position, val%vol_frac_std)
+    call pmc_mpi_pack_real(buffer, position, val%dirichlet_conc)
     call pmc_mpi_pack_integer(buffer, position, val%source)
     call pmc_mpi_pack_integer(buffer, position, val%weight_class)
     call assert(497092471, &
@@ -1203,6 +1267,7 @@ contains
     call pmc_mpi_unpack_real(buffer, position, val%num_conc)
     call pmc_mpi_unpack_real_array(buffer, position, val%vol_frac)
     call pmc_mpi_unpack_real_array(buffer, position, val%vol_frac_std)
+    call pmc_mpi_unpack_real(buffer, position, val%dirichlet_conc)
     call pmc_mpi_unpack_integer(buffer, position, val%source)
     call pmc_mpi_unpack_integer(buffer, position, val%weight_class)
     call assert(874467577, &

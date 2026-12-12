@@ -1039,6 +1039,14 @@ contains
 
     call aero_state_sort(aero_state, aero_data)
 
+    ! dry deposition and chamber loss rates change with the environment
+    ! (for example the mixing height), so their bounds must be recomputed
+    if ((scenario%loss_function_type == SCENARIO_LOSS_FUNCTION_DRYDEP) &
+         .or. (scenario%loss_function_type &
+         == SCENARIO_LOSS_FUNCTION_CHAMBER)) then
+       aero_state%aero_sorted%removal_rate_bounds_valid = .false.
+    end if
+
     if (.not. aero_state%aero_sorted%removal_rate_bounds_valid) then
        call scenario_loss_rate_bin_max(scenario, &
             aero_state%aero_sorted%bin_grid, aero_data, env_state, &

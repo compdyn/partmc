@@ -68,6 +68,10 @@ module pmc_run_part
      integer :: nucleate_weight_class
      !> Kinetic nucleation coefficient (m^3 s^{-1}).
      real(kind=dp) :: nucleate_coeff = 0d0
+     !> Diameter of nucleated particles (m).
+     real(kind=dp) :: nucleate_diam = 1d-9
+     !> Growth rate of nucleated particles (m s^{-1}).
+     real(kind=dp) :: nucleate_growth_rate = 0d0
      !> Whether to do coagulation.
      logical :: do_coagulation
      !> Whether to do nucleation.
@@ -330,6 +334,8 @@ contains
          + pmc_mpi_pack_size_integer(val%nucleate_source) &
          + pmc_mpi_pack_size_integer(val%nucleate_weight_class) &
          + pmc_mpi_pack_size_real(val%nucleate_coeff) &
+         + pmc_mpi_pack_size_real(val%nucleate_diam) &
+         + pmc_mpi_pack_size_real(val%nucleate_growth_rate) &
          + pmc_mpi_pack_size_logical(val%do_coagulation) &
          + pmc_mpi_pack_size_logical(val%do_nucleation) &
          + pmc_mpi_pack_size_logical(val%do_immersion_freezing) &
@@ -388,6 +394,8 @@ contains
     call pmc_mpi_pack_integer(buffer, position, val%nucleate_source)
     call pmc_mpi_pack_integer(buffer, position, val%nucleate_weight_class)
     call pmc_mpi_pack_real(buffer, position, val%nucleate_coeff)
+    call pmc_mpi_pack_real(buffer, position, val%nucleate_diam)
+    call pmc_mpi_pack_real(buffer, position, val%nucleate_growth_rate)
     call pmc_mpi_pack_logical(buffer, position, val%do_coagulation)
     call pmc_mpi_pack_logical(buffer, position, val%do_nucleation)
     call pmc_mpi_pack_logical(buffer, position, val%do_immersion_freezing)
@@ -451,6 +459,8 @@ contains
     call pmc_mpi_unpack_integer(buffer, position, val%nucleate_source)
     call pmc_mpi_unpack_integer(buffer, position, val%nucleate_weight_class)
     call pmc_mpi_unpack_real(buffer, position, val%nucleate_coeff)
+    call pmc_mpi_unpack_real(buffer, position, val%nucleate_diam)
+    call pmc_mpi_unpack_real(buffer, position, val%nucleate_growth_rate)
     call pmc_mpi_unpack_logical(buffer, position, val%do_coagulation)
     call pmc_mpi_unpack_logical(buffer, position, val%do_nucleation)
     call pmc_mpi_unpack_logical(buffer, position, val%do_immersion_freezing)
@@ -710,7 +720,8 @@ contains
     if (run_part_opt%do_nucleation) then
        call spec_file_read_nucleate_type(file, aero_data, &
             run_part_opt%nucleate_type, run_part_opt%nucleate_source, &
-            run_part_opt%nucleate_weight_class, run_part_opt%nucleate_coeff)
+            run_part_opt%nucleate_weight_class, run_part_opt%nucleate_coeff, &
+            run_part_opt%nucleate_diam, run_part_opt%nucleate_growth_rate)
     else
        run_part_opt%nucleate_type = NUCLEATE_TYPE_INVALID
     end if
@@ -910,7 +921,8 @@ contains
             env_state, gas_data, aero_data, &
             aero_state, gas_state, run_part_opt%del_t, &
             run_part_opt%allow_doubling, run_part_opt%allow_halving, &
-            run_part_opt%nucleate_coeff)
+            run_part_opt%nucleate_coeff, run_part_opt%nucleate_diam, &
+            run_part_opt%nucleate_growth_rate)
        n_nuc = aero_state_total_particles(aero_state) &
             - n_part_before
        progress_n_nuc = progress_n_nuc + n_nuc

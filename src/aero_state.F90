@@ -753,6 +753,87 @@ contains
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
+  !> Adds \c n_samp particles drawn from a population mode to \c
+  !> aero_state in the given weight group and class.
+  !!
+  !! Each stored particle is drawn with probability proportional to the
+  !! number of computational particles it represents under the weighting
+  !! of the group and class, so that the added particles represent the
+  !! stored number concentrations without bias.
+  subroutine aero_state_add_population_sample(aero_state, aero_data, &
+       aero_mode, i_group, i_class, n_samp, create_time)
+
+    !> Aero state to add to.
+    type(aero_state_t), intent(inout) :: aero_state
+    !> Aero data values.
+    type(aero_data_t), intent(in) :: aero_data
+    !> Population mode to sample from.
+    type(aero_mode_t), intent(in) :: aero_mode
+    !> Weight group of the new particles.
+    integer, intent(in) :: i_group
+    !> Weight class of the new particles.
+    integer, intent(in) :: i_class
+    !> Number of particles to add.
+    integer, intent(in) :: n_samp
+    !> Current time, from which component creation times are set (s).
+    real(kind=dp), intent(in) :: create_time
+
+    real(kind=dp), allocatable :: cum_weights(:)
+    real(kind=dp) :: r
+    integer :: n_pop, i_samp, i_pop, i_comp, lo, hi, mid, start
+    type(aero_particle_t) :: aero_particle
+
+    if (n_samp == 0) return
+    n_pop = size(aero_mode%pop_num_conc)
+    call assert_msg(511867032, n_pop > 0, &
+         "cannot sample from an empty population mode")
+    allocate(cum_weights(n_pop))
+    call aero_mode_population_weights(aero_mode, &
+         aero_state%awa%weight(i_group, i_class), cum_weights)
+    do i_pop = 2,n_pop
+       cum_weights(i_pop) = cum_weights(i_pop - 1) + cum_weights(i_pop)
+    end do
+    do i_samp = 1,n_samp
+       ! binary search for the first cumulative weight above r
+       r = pmc_random() * cum_weights(n_pop)
+       lo = 1
+       hi = n_pop
+       do while (lo < hi)
+          mid = (lo + hi) / 2
+          if (cum_weights(mid) > r) then
+             hi = mid
+          else
+             lo = mid + 1
+          end if
+       end do
+       i_pop = lo
+       call aero_particle_zero(aero_particle, aero_data)
+       call aero_particle_set_vols(aero_particle, aero_mode%pop_vol(i_pop, :))
+       aero_particle%water_hyst_leg = aero_mode%pop_water_hyst_leg(i_pop)
+       aero_particle%n_primary_parts = aero_mode%pop_n_primary_parts(i_pop)
+       if (allocated(aero_particle%component)) &
+            deallocate(aero_particle%component)
+       allocate(aero_particle%component(aero_mode%pop_comp_len(i_pop)))
+       start = aero_mode%pop_comp_start(i_pop)
+       do i_comp = 1,aero_mode%pop_comp_len(i_pop)
+          aero_particle%component(i_comp)%source_id &
+               = aero_mode%pop_comp_source(start + i_comp - 1)
+          aero_particle%component(i_comp)%create_time = create_time &
+               - aero_mode%pop_comp_age(start + i_comp - 1)
+       end do
+       aero_particle%least_create_time &
+            = minval(aero_particle%component%create_time)
+       aero_particle%greatest_create_time &
+            = maxval(aero_particle%component%create_time)
+       call aero_particle_new_id(aero_particle)
+       call aero_particle_set_weight(aero_particle, i_group, i_class)
+       call aero_state_add_particle(aero_state, aero_particle, aero_data)
+    end do
+
+  end subroutine aero_state_add_population_sample
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
   !> Generates a Poisson sample of an \c aero_dist, adding to \c
   !> aero_state, with the given sample proportion.
   subroutine aero_state_add_aero_dist_sample(aero_state, aero_data, &
@@ -809,6 +890,12 @@ contains
 
           if (present(n_part_add)) then
              n_part_add = n_part_add + n_samp
+          end if
+          if (aero_dist%mode(i_mode)%type == AERO_MODE_TYPE_POPULATION) then
+             call aero_state_add_population_sample(aero_state, aero_data, &
+                  aero_dist%mode(i_mode), i_group, i_class, n_samp, &
+                  create_time)
+             cycle
           end if
           do i_samp = 1,n_samp
              call aero_particle_zero(aero_particle, aero_data)

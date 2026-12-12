@@ -1,0 +1,15 @@
+mode_name small                 # name of mode source
+mass_frac aero_comp_small.dat   # species mass fractions
+diam_type geometric             # type of diameter specified
+mode_type log_normal            # type of mode
+num_conc 1e10                   # particle number concentration (#/m^3)
+geom_mean_diam 5e-8             # geometric mean diameter (m)
+log10_geom_std_dev 0.2          # log_10 of geometric standard deviation
+
+mode_name large                 # name of mode source
+mass_frac aero_comp_large.dat   # species mass fractions
+diam_type geometric             # type of diameter specified
+mode_type log_normal            # type of mode
+num_conc 1e8                    # particle number concentration (#/m^3)
+geom_mean_diam 5e-7             # geometric mean diameter (m)
+log10_geom_std_dev 0.2          # log_10 of geometric standard deviation

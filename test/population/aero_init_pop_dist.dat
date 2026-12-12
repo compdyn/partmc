@@ -1,0 +1,6 @@
+mode_name pool                  # name of mode source
+mass_frac aero_comp_unused.dat  # species mass fractions (not used)
+diam_type geometric             # type of diameter specified (not used)
+mode_type population            # type of mode
+population_file out/pop_source_0001_00000002.nc # stored population
+num_conc_scale 0.5              # factor on the stored number concentrations

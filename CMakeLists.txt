@@ -223,6 +223,7 @@ add_test(test_freezing ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh freezi
 add_test(test_loss ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh loss)
 add_test(test_mixing_state ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh mixing_state)
 add_test(test_dirichlet ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh dirichlet)
+add_test(test_population ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh population)
 if(ENABLE_MOSAIC)
   add_test(test_mosaic ${CMAKE_BINARY_DIR}/test_run/run_test_directory.sh mosaic)
 endif()
@@ -385,6 +386,14 @@ add_executable(test_dirichlet_process
   test/dirichlet/test_dirichlet_process.F90)
 
 target_link_libraries(test_dirichlet_process partmclib)
+
+######################################################################
+# test_population_process
+
+add_executable(test_population_process
+  test/population/test_population_process.F90)
+
+target_link_libraries(test_population_process partmclib)
 
 ######################################################################
 # test_mixing_state_process

@@ -1,0 +1,6 @@
+mode_name dmode                 # name of mode source
+mass_frac aero_comp_d.dat       # species mass fractions
+diam_type geometric             # type of diameter specified
+mode_type mono                  # type of mode
+num_conc 1e9                    # particle number concentration (#/m^3)
+diam 2e-7                       # particle diameter (m)

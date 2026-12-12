@@ -1,0 +1,4 @@
+# mass fractions
+dirichlet_concentration 10
+B 0.2
+C 0.8

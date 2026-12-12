@@ -16,6 +16,8 @@ module pmc_aero_mode
   use pmc_aero_weight
   use pmc_mpi
   use pmc_rand
+  use pmc_netcdf
+  use netcdf
 #ifdef PMC_USE_MPI
   use mpi
 #endif
@@ -35,6 +37,8 @@ module pmc_aero_mode
   integer, parameter :: AERO_MODE_TYPE_MONO       = 3
   !> Type code for a sampled mode.
   integer, parameter :: AERO_MODE_TYPE_SAMPLED    = 4
+  !> Type code for a mode sampled from a stored particle population.
+  integer, parameter :: AERO_MODE_TYPE_POPULATION = 5
 
   !> Type code for an undefined for invalid diameter type.
   integer, parameter :: AERO_MODE_DIAM_TYPE_INVALID   = 0
@@ -78,6 +82,29 @@ module pmc_aero_mode
      integer :: source
      !> Class number.
      integer :: weight_class
+     !> Population mode: species volumes of each stored particle
+     !> [size <tt>(N, aero_data_n_spec(aero_data))</tt>] (m^3).
+     real(kind=dp), allocatable :: pop_vol(:,:)
+     !> Population mode: radius of each stored particle (m).
+     real(kind=dp), allocatable :: pop_radius(:)
+     !> Population mode: number concentration that each stored particle
+     !> represents (m^{-3}).
+     real(kind=dp), allocatable :: pop_num_conc(:)
+     !> Population mode: water hysteresis leg of each stored particle.
+     integer, allocatable :: pop_water_hyst_leg(:)
+     !> Population mode: number of primary particles in each stored
+     !> particle.
+     integer, allocatable :: pop_n_primary_parts(:)
+     !> Population mode: index of the first component of each stored
+     !> particle in \c pop_comp_source and \c pop_comp_age.
+     integer, allocatable :: pop_comp_start(:)
+     !> Population mode: number of components of each stored particle.
+     integer, allocatable :: pop_comp_len(:)
+     !> Population mode: source number of each component.
+     integer, allocatable :: pop_comp_source(:)
+     !> Population mode: age of each component at the time of the stored
+     !> state (s).
+     real(kind=dp), allocatable :: pop_comp_age(:)
   end type aero_mode_t
 
 contains
@@ -100,6 +127,8 @@ contains
        aero_mode_type_to_string = "mono"
     elseif (type == AERO_MODE_TYPE_SAMPLED) then
        aero_mode_type_to_string = "sampled"
+    elseif (type == AERO_MODE_TYPE_POPULATION) then
+       aero_mode_type_to_string = "population"
     else
        aero_mode_type_to_string = "unknown"
     end if
@@ -121,6 +150,8 @@ contains
        aero_mode_total_num_conc = aero_mode%num_conc
     elseif (aero_mode%type == AERO_MODE_TYPE_SAMPLED) then
        aero_mode_total_num_conc = sum(aero_mode%sample_num_conc)
+    elseif (aero_mode%type == AERO_MODE_TYPE_POPULATION) then
+       aero_mode_total_num_conc = sum(aero_mode%pop_num_conc)
     else
        call die_msg(719625922, "unknown aero_mode type: " &
             // trim(integer_to_string(aero_mode%type)))
@@ -542,12 +573,186 @@ contains
             weighted_num_conc)
        aero_mode_number = sum(weighted_num_conc) / aero_weight%magnitude
        deallocate(weighted_num_conc)
+    elseif (aero_mode%type == AERO_MODE_TYPE_POPULATION) then
+       allocate(weighted_num_conc(size(aero_mode%pop_num_conc)))
+       call aero_mode_population_weights(aero_mode, aero_weight, &
+            weighted_num_conc)
+       aero_mode_number = sum(weighted_num_conc)
+       deallocate(weighted_num_conc)
     else
        call die_msg(901140225, "unknown aero_mode type: " &
             // trim(integer_to_string(aero_mode%type)))
     end if
 
   end function aero_mode_number
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+  !> Expected number of computational particles that each stored
+  !> particle of a population mode contributes for the given weight
+  !> (the stored number concentration divided by the number
+  !> concentration of one computational particle at that radius).
+  subroutine aero_mode_population_weights(aero_mode, aero_weight, &
+       pop_weights)
+
+    !> Aero_mode (of population type).
+    type(aero_mode_t), intent(in) :: aero_mode
+    !> Aero weight.
+    type(aero_weight_t), intent(in) :: aero_weight
+    !> Expected computational particles from each stored particle.
+    real(kind=dp), intent(out) :: pop_weights(:)
+
+    integer :: i_pop
+
+    call assert(468108266, aero_mode%type == AERO_MODE_TYPE_POPULATION)
+    call assert(102917452, size(pop_weights) == size(aero_mode%pop_num_conc))
+    do i_pop = 1,size(aero_mode%pop_num_conc)
+       pop_weights(i_pop) = aero_mode%pop_num_conc(i_pop) &
+            / aero_weight_num_conc_at_radius(aero_weight, &
+            aero_mode%pop_radius(i_pop))
+    end do
+
+  end subroutine aero_mode_population_weights
+
+!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+  !> Read a stored particle population for a population mode from a
+  !> PartMC output NetCDF file.
+  !!
+  !! Species are matched by name. Every species with non-zero mass in
+  !! the file must exist in \c aero_data. Component sources are matched
+  !! (and if necessary added) by name, and component creation times are
+  !! stored as ages at the time of the stored state.
+  subroutine aero_mode_read_population(aero_mode, aero_data, filename, &
+       num_conc_scale)
+
+    !> Aero_mode to fill.
+    type(aero_mode_t), intent(inout) :: aero_mode
+    !> Aerosol data.
+    type(aero_data_t), intent(inout) :: aero_data
+    !> Name of the PartMC output NetCDF file.
+    character(len=*), intent(in) :: filename
+    !> Factor applied to the stored number concentrations (1).
+    real(kind=dp), intent(in) :: num_conc_scale
+
+    type(aero_data_t) :: file_aero_data
+    integer :: ncid, status, dimid_aero_particle, n_part, i_part, i_spec
+    integer :: j_spec, n_comp, i_comp
+    character(len=1000) :: name
+    real(kind=dp) :: elapsed_time
+    real(kind=dp), allocatable :: aero_particle_mass(:,:), aero_num_conc(:)
+    integer, allocatable :: aero_water_hyst_leg(:)
+    integer, allocatable :: aero_particle_n_primary_parts(:)
+    integer, allocatable :: aero_component_len(:), aero_component_start_ind(:)
+    integer, allocatable :: aero_component_source_num(:)
+    real(kind=dp), allocatable :: aero_component_create_time(:)
+    integer, allocatable :: source_map(:)
+
+    call assert_msg(206155263, num_conc_scale >= 0d0, &
+         "num_conc_scale must be non-negative")
+    call pmc_nc_open_read(filename, ncid)
+    call aero_data_input_netcdf(file_aero_data, ncid)
+    call pmc_nc_read_real(ncid, elapsed_time, "elapsed_time")
+
+    status = nf90_inq_dimid(ncid, "aero_particle", dimid_aero_particle)
+    if (status == NF90_EBADDIM) then
+       n_part = 0
+    else
+       call pmc_nc_check(status)
+       call pmc_nc_check(nf90_Inquire_Dimension(ncid, dimid_aero_particle, &
+            name, n_part))
+    end if
+
+    if (allocated(aero_mode%pop_vol)) deallocate(aero_mode%pop_vol)
+    if (allocated(aero_mode%pop_radius)) deallocate(aero_mode%pop_radius)
+    if (allocated(aero_mode%pop_num_conc)) deallocate(aero_mode%pop_num_conc)
+    if (allocated(aero_mode%pop_water_hyst_leg)) &
+         deallocate(aero_mode%pop_water_hyst_leg)
+    if (allocated(aero_mode%pop_n_primary_parts)) &
+         deallocate(aero_mode%pop_n_primary_parts)
+    if (allocated(aero_mode%pop_comp_start)) &
+         deallocate(aero_mode%pop_comp_start)
+    if (allocated(aero_mode%pop_comp_len)) deallocate(aero_mode%pop_comp_len)
+    if (allocated(aero_mode%pop_comp_source)) &
+         deallocate(aero_mode%pop_comp_source)
+    if (allocated(aero_mode%pop_comp_age)) deallocate(aero_mode%pop_comp_age)
+    allocate(aero_mode%pop_vol(n_part, aero_data_n_spec(aero_data)))
+    allocate(aero_mode%pop_radius(n_part))
+    allocate(aero_mode%pop_num_conc(n_part))
+    allocate(aero_mode%pop_water_hyst_leg(n_part))
+    allocate(aero_mode%pop_n_primary_parts(n_part))
+    allocate(aero_mode%pop_comp_start(n_part))
+    allocate(aero_mode%pop_comp_len(n_part))
+
+    if (n_part == 0) then
+       allocate(aero_mode%pop_comp_source(0))
+       allocate(aero_mode%pop_comp_age(0))
+       call pmc_nc_close(ncid)
+       aero_mode%num_conc = 0d0
+       return
+    end if
+
+    call pmc_nc_read_real_2d(ncid, aero_particle_mass, "aero_particle_mass")
+    call pmc_nc_read_real_1d(ncid, aero_num_conc, "aero_num_conc")
+    call pmc_nc_read_integer_1d(ncid, aero_water_hyst_leg, &
+         "aero_water_hyst_leg")
+    call pmc_nc_read_integer_1d(ncid, aero_particle_n_primary_parts, &
+         "aero_particle_n_primary_parts")
+    call pmc_nc_read_integer_1d(ncid, aero_component_len, &
+         "aero_component_len")
+    call pmc_nc_read_integer_1d(ncid, aero_component_start_ind, &
+         "aero_component_start_ind")
+    call pmc_nc_read_integer_1d(ncid, aero_component_source_num, &
+         "aero_component_source_num")
+    call pmc_nc_read_real_1d(ncid, aero_component_create_time, &
+         "aero_component_create_time")
+    call pmc_nc_close(ncid)
+
+    ! species volumes, matched by name
+    aero_mode%pop_vol = 0d0
+    do j_spec = 1,aero_data_n_spec(file_aero_data)
+       i_spec = aero_data_spec_by_name(aero_data, &
+            file_aero_data%name(j_spec))
+       if (i_spec == 0) then
+          call assert_msg(374408817, &
+               maxval(aero_particle_mass(:, j_spec)) == 0d0, &
+               "species " // trim(file_aero_data%name(j_spec)) &
+               // " in population file " // trim(filename) &
+               // " is not in the aerosol data")
+          cycle
+       end if
+       aero_mode%pop_vol(:, i_spec) = aero_particle_mass(:, j_spec) &
+            / aero_data%density(i_spec)
+    end do
+    do i_part = 1,n_part
+       aero_mode%pop_radius(i_part) = aero_data_vol2rad(aero_data, &
+            sum(aero_mode%pop_vol(i_part, :)))
+    end do
+    aero_mode%pop_num_conc = num_conc_scale * aero_num_conc
+    aero_mode%pop_water_hyst_leg = aero_water_hyst_leg
+    aero_mode%pop_n_primary_parts = aero_particle_n_primary_parts
+
+    ! components, with sources matched by name and times as ages
+    allocate(source_map(aero_data_n_source(file_aero_data)))
+    do i_comp = 1,size(source_map)
+       source_map(i_comp) = aero_data_source_by_name(aero_data, &
+            file_aero_data%source_name(i_comp))
+    end do
+    n_comp = sum(aero_component_len)
+    allocate(aero_mode%pop_comp_source(n_comp))
+    allocate(aero_mode%pop_comp_age(n_comp))
+    aero_mode%pop_comp_len = aero_component_len
+    aero_mode%pop_comp_start = aero_component_start_ind
+    do i_comp = 1,n_comp
+       aero_mode%pop_comp_source(i_comp) &
+            = source_map(aero_component_source_num(i_comp))
+       aero_mode%pop_comp_age(i_comp) = elapsed_time &
+            - aero_component_create_time(i_comp)
+    end do
+
+    aero_mode%num_conc = sum(aero_mode%pop_num_conc)
+
+  end subroutine aero_mode_read_population
 
 !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
@@ -956,6 +1161,8 @@ contains
     character(len=SPEC_LINE_MAX_VAR_LEN) :: tmp_str, mode_type, diam_type_str
     character(len=SPEC_LINE_MAX_VAR_LEN) :: mass_frac_filename
     character(len=SPEC_LINE_MAX_VAR_LEN) :: size_dist_filename
+    character(len=SPEC_LINE_MAX_VAR_LEN) :: population_filename
+    real(kind=dp) :: num_conc_scale
     character(len=SPEC_LINE_MAX_VAR_LEN) :: weight_class_name
     type(spec_line_t) :: line
     type(spec_file_t) :: mass_frac_file, size_dist_file
@@ -1038,6 +1245,25 @@ contains
     !!           read the size distribution --- the file format should
     !!           be \subpage input_format_size_dist
     !!      </ul>
+    !! <li> if \c mode_type is \c population then particles are drawn,
+    !!      with their sizes and compositions together, from a stored
+    !!      particle population, such as the state of another
+    !!      simulation, and the following parameters are:
+    !!      <ul>
+    !!      <li> \b population_file (string): name of a PartMC output
+    !!           NetCDF file holding the population
+    !!      <li> \b num_conc_scale (real, dimensionless): factor
+    !!           applied to the number concentrations of the stored
+    !!           particles (1 to use the population as stored)
+    !!      </ul>
+    !!      Each stored particle keeps its species masses, water
+    !!      hysteresis leg, number of primary particles and the sources
+    !!      and ages of its components (creation times are shifted so
+    !!      that ages are preserved). Species are matched by name. The
+    !!      \c mass_frac and \c diam_type parameters are read but not
+    !!      used. Population modes can be used for initial conditions,
+    !!      emissions and backgrounds, but not in sectional or exact
+    !!      solutions.
     !! </ul>
     !!
     !! Example:
@@ -1176,6 +1402,13 @@ contains
              call die_msg(239088838, "Diameter type not handled: " &
                   // integer_to_string(diam_type))
           end if
+       elseif (trim(mode_type) == 'population') then
+          aero_mode%type = AERO_MODE_TYPE_POPULATION
+          call spec_file_read_string(file, 'population_file', &
+               population_filename)
+          call spec_file_read_real(file, 'num_conc_scale', num_conc_scale)
+          call aero_mode_read_population(aero_mode, aero_data, &
+               population_filename, num_conc_scale)
        else
           call spec_file_die_msg(729472928, file, &
                "Unknown distribution mode type: " // trim(mode_type))
@@ -1204,7 +1437,16 @@ contains
          + pmc_mpi_pack_size_real_array(val%vol_frac_std) &
          + pmc_mpi_pack_size_real(val%dirichlet_conc) &
          + pmc_mpi_pack_size_integer(val%source) &
-         + pmc_mpi_pack_size_integer(val%weight_class)
+         + pmc_mpi_pack_size_integer(val%weight_class) &
+         + pmc_mpi_pack_size_real_array_2d(val%pop_vol) &
+         + pmc_mpi_pack_size_real_array(val%pop_radius) &
+         + pmc_mpi_pack_size_real_array(val%pop_num_conc) &
+         + pmc_mpi_pack_size_integer_array(val%pop_water_hyst_leg) &
+         + pmc_mpi_pack_size_integer_array(val%pop_n_primary_parts) &
+         + pmc_mpi_pack_size_integer_array(val%pop_comp_start) &
+         + pmc_mpi_pack_size_integer_array(val%pop_comp_len) &
+         + pmc_mpi_pack_size_integer_array(val%pop_comp_source) &
+         + pmc_mpi_pack_size_real_array(val%pop_comp_age)
 
   end function pmc_mpi_pack_size_aero_mode
 
@@ -1236,6 +1478,15 @@ contains
     call pmc_mpi_pack_real(buffer, position, val%dirichlet_conc)
     call pmc_mpi_pack_integer(buffer, position, val%source)
     call pmc_mpi_pack_integer(buffer, position, val%weight_class)
+    call pmc_mpi_pack_real_array_2d(buffer, position, val%pop_vol)
+    call pmc_mpi_pack_real_array(buffer, position, val%pop_radius)
+    call pmc_mpi_pack_real_array(buffer, position, val%pop_num_conc)
+    call pmc_mpi_pack_integer_array(buffer, position, val%pop_water_hyst_leg)
+    call pmc_mpi_pack_integer_array(buffer, position, val%pop_n_primary_parts)
+    call pmc_mpi_pack_integer_array(buffer, position, val%pop_comp_start)
+    call pmc_mpi_pack_integer_array(buffer, position, val%pop_comp_len)
+    call pmc_mpi_pack_integer_array(buffer, position, val%pop_comp_source)
+    call pmc_mpi_pack_real_array(buffer, position, val%pop_comp_age)
     call assert(497092471, &
          position - prev_position <= pmc_mpi_pack_size_aero_mode(val))
 #endif
@@ -1270,6 +1521,16 @@ contains
     call pmc_mpi_unpack_real(buffer, position, val%dirichlet_conc)
     call pmc_mpi_unpack_integer(buffer, position, val%source)
     call pmc_mpi_unpack_integer(buffer, position, val%weight_class)
+    call pmc_mpi_unpack_real_array_2d(buffer, position, val%pop_vol)
+    call pmc_mpi_unpack_real_array(buffer, position, val%pop_radius)
+    call pmc_mpi_unpack_real_array(buffer, position, val%pop_num_conc)
+    call pmc_mpi_unpack_integer_array(buffer, position, val%pop_water_hyst_leg)
+    call pmc_mpi_unpack_integer_array(buffer, position, &
+         val%pop_n_primary_parts)
+    call pmc_mpi_unpack_integer_array(buffer, position, val%pop_comp_start)
+    call pmc_mpi_unpack_integer_array(buffer, position, val%pop_comp_len)
+    call pmc_mpi_unpack_integer_array(buffer, position, val%pop_comp_source)
+    call pmc_mpi_unpack_real_array(buffer, position, val%pop_comp_age)
     call assert(874467577, &
          position - prev_position <= pmc_mpi_pack_size_aero_mode(val))
 #endif

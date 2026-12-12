@@ -160,6 +160,7 @@ contains
           call aero_particle_set_component(aero_particle, i_source, &
                env_state%elapsed_time)
           aero_particle%vol(i_aero_so4) = so4_vol
+          aero_particle%n_primary_parts = 1
           call aero_particle_new_id(aero_particle)
           call aero_particle_set_weight(aero_particle, i_group, i_class)
           call aero_state_add_particle(aero_state, aero_particle, aero_data)

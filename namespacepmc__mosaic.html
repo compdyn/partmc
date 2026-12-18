@@ -40,7 +40,8 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
-<a href="#func-members">Functions/Subroutines</a>  </div>
+<a href="#func-members">Functions/Subroutines</a> &#124;
+<a href="#var-members">Variables</a>  </div>
   <div class="headertitle">
 <div class="title">pmc_mosaic Module Reference</div>  </div>
 </div><!--header-->
@@ -63,24 +64,51 @@ Functions/Subroutines</h2></td></tr>
 <tr class="memitem:a2f4a894b5b6a349f83df026675a64940"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#a2f4a894b5b6a349f83df026675a64940">mosaic_from_partmc</a> (env_state, aero_data, aero_state, gas_data, gas_state)</td></tr>
 <tr class="memdesc:a2f4a894b5b6a349f83df026675a64940"><td class="mdescLeft">&#160;</td><td class="mdescRight">Map all data PartMC -&gt; MOSAIC.  <a href="namespacepmc__mosaic.html#a2f4a894b5b6a349f83df026675a64940">More...</a><br /></td></tr>
 <tr class="separator:a2f4a894b5b6a349f83df026675a64940"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a10ff680c2aff5bd78ea4c441d782b7b1"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#a10ff680c2aff5bd78ea4c441d782b7b1">mosaic_to_partmc</a> (env_state, aero_data, aero_state, gas_data, gas_state, uuid)</td></tr>
-<tr class="memdesc:a10ff680c2aff5bd78ea4c441d782b7b1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Map all data MOSAIC -&gt; PartMC.  <a href="namespacepmc__mosaic.html#a10ff680c2aff5bd78ea4c441d782b7b1">More...</a><br /></td></tr>
-<tr class="separator:a10ff680c2aff5bd78ea4c441d782b7b1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa7e09e44b99743729a6aaf27b5f4b331"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#aa7e09e44b99743729a6aaf27b5f4b331">mosaic_timestep</a> (env_state, aero_data, aero_state, gas_data, gas_state, do_optical, uuid)</td></tr>
-<tr class="memdesc:aa7e09e44b99743729a6aaf27b5f4b331"><td class="mdescLeft">&#160;</td><td class="mdescRight">Do one timestep with MOSAIC.  <a href="namespacepmc__mosaic.html#aa7e09e44b99743729a6aaf27b5f4b331">More...</a><br /></td></tr>
-<tr class="separator:aa7e09e44b99743729a6aaf27b5f4b331"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:acb02594c2aa74878f2664c57a1f6d26d"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#acb02594c2aa74878f2664c57a1f6d26d">mosaic_to_partmc</a> (env_state, aero_data, aero_state, gas_data, gas_state, uuid, on_error)</td></tr>
+<tr class="memdesc:acb02594c2aa74878f2664c57a1f6d26d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Map all data MOSAIC -&gt; PartMC.  <a href="namespacepmc__mosaic.html#acb02594c2aa74878f2664c57a1f6d26d">More...</a><br /></td></tr>
+<tr class="separator:acb02594c2aa74878f2664c57a1f6d26d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae4f30054762cc64d4c03aac90dbc9045"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#ae4f30054762cc64d4c03aac90dbc9045">warn_flags</a> (msg)</td></tr>
+<tr class="memdesc:ae4f30054762cc64d4c03aac90dbc9045"><td class="mdescLeft">&#160;</td><td class="mdescRight">Print a warning about MOSAIC flags, for the first MAX_FLAG_WARNINGS only. The counts are in mosaic_n_part_flagged, mosaic_n_part_removed and mosaic_n_box_flagged.  <a href="namespacepmc__mosaic.html#ae4f30054762cc64d4c03aac90dbc9045">More...</a><br /></td></tr>
+<tr class="separator:ae4f30054762cc64d4c03aac90dbc9045"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9dbcfbb34ebd3a34030a7ded232bec25"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#a9dbcfbb34ebd3a34030a7ded232bec25">mosaic_timestep</a> (env_state, aero_data, aero_state, gas_data, gas_state, do_optical, uuid, on_error)</td></tr>
+<tr class="memdesc:a9dbcfbb34ebd3a34030a7ded232bec25"><td class="mdescLeft">&#160;</td><td class="mdescRight">Do one timestep with MOSAIC.  <a href="namespacepmc__mosaic.html#a9dbcfbb34ebd3a34030a7ded232bec25">More...</a><br /></td></tr>
+<tr class="separator:a9dbcfbb34ebd3a34030a7ded232bec25"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a61a35578a797d028e4b5ee2287400a32"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#a61a35578a797d028e4b5ee2287400a32">mosaic_aero_optical</a> (env_state, aero_data, aero_state, gas_data, gas_state)</td></tr>
-<tr class="memdesc:a61a35578a797d028e4b5ee2287400a32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the optical properties of each aerosol particle. FIXME: currently disabled.  <a href="namespacepmc__mosaic.html#a61a35578a797d028e4b5ee2287400a32">More...</a><br /></td></tr>
+<tr class="memdesc:a61a35578a797d028e4b5ee2287400a32"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the optical properties of each aerosol particle.  <a href="namespacepmc__mosaic.html#a61a35578a797d028e4b5ee2287400a32">More...</a><br /></td></tr>
 <tr class="separator:a61a35578a797d028e4b5ee2287400a32"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad8eceb54892d3b14dd765db53d260d63"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#ad8eceb54892d3b14dd765db53d260d63">mosaic_aero_optical_init</a> (env_state, aero_data, aero_state, gas_data, gas_state)</td></tr>
 <tr class="memdesc:ad8eceb54892d3b14dd765db53d260d63"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the optical properties of each aerosol particle for initial timestep.  <a href="namespacepmc__mosaic.html#ad8eceb54892d3b14dd765db53d260d63">More...</a><br /></td></tr>
 <tr class="separator:ad8eceb54892d3b14dd765db53d260d63"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ae5502a382879f01d839a03fa05257027"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#ae5502a382879f01d839a03fa05257027">mosaic_aero_optical_single_wavelength</a> (env_state, aero_data, aero_state, gas_data, gas_state, i_wavelength)</td></tr>
-<tr class="memdesc:ae5502a382879f01d839a03fa05257027"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compute the optical properties of each aerosol particle for a single wavelength selected by index when MOSAIC has multiple wavelengths enabled.  <a href="namespacepmc__mosaic.html#ae5502a382879f01d839a03fa05257027">More...</a><br /></td></tr>
-<tr class="separator:ae5502a382879f01d839a03fa05257027"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a957d2f8ea6ec5063bcc718b6720a54b6"><td class="memItemLeft" align="right" valign="top">subroutine&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#a957d2f8ea6ec5063bcc718b6720a54b6">mosaic_optical_wavelengths</a> (aero_data)</td></tr>
-<tr class="memdesc:a957d2f8ea6ec5063bcc718b6720a54b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fetch the wavelengths that optical cross-sections are calculated at in MOSAIC. If not using multiple wavelengths, the wavelength is the default value of 550 nm.  <a href="namespacepmc__mosaic.html#a957d2f8ea6ec5063bcc718b6720a54b6">More...</a><br /></td></tr>
+<tr class="memdesc:a957d2f8ea6ec5063bcc718b6720a54b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Set the wavelength that the optical cross-sections are calculated at with MOSAIC: 550 nm (the Mie calculation in <a class="el" href="namespacepmc__mosaic.html#a61a35578a797d028e4b5ee2287400a32" title="Compute the optical properties of each aerosol particle.">mosaic_aero_optical()</a>).  <a href="namespacepmc__mosaic.html#a957d2f8ea6ec5063bcc718b6720a54b6">More...</a><br /></td></tr>
 <tr class="separator:a957d2f8ea6ec5063bcc718b6720a54b6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="var-members"></a>
+Variables</h2></td></tr>
+<tr class="memitem:a0899cda0b014bd8fae5f0e4f4eaba95a"><td class="memItemLeft" align="right" valign="top">integer, parameter&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#a0899cda0b014bd8fae5f0e4f4eaba95a">mosaic_on_error_stop</a> = 1</td></tr>
+<tr class="memdesc:a0899cda0b014bd8fae5f0e4f4eaba95a"><td class="mdescLeft">&#160;</td><td class="mdescRight">What to do with a particle that MOSAIC flags: stop the run.  <a href="namespacepmc__mosaic.html#a0899cda0b014bd8fae5f0e4f4eaba95a">More...</a><br /></td></tr>
+<tr class="separator:a0899cda0b014bd8fae5f0e4f4eaba95a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa9eaf0e4d2007e3b685a79d883a3dfdc"><td class="memItemLeft" align="right" valign="top">integer, parameter&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#aa9eaf0e4d2007e3b685a79d883a3dfdc">mosaic_on_error_remove</a> = 2</td></tr>
+<tr class="memdesc:aa9eaf0e4d2007e3b685a79d883a3dfdc"><td class="mdescLeft">&#160;</td><td class="mdescRight">What to do with a particle that MOSAIC flags: remove it (default).  <a href="namespacepmc__mosaic.html#aa9eaf0e4d2007e3b685a79d883a3dfdc">More...</a><br /></td></tr>
+<tr class="separator:aa9eaf0e4d2007e3b685a79d883a3dfdc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9364abade4897aa10b41ab376cd6c2ba"><td class="memItemLeft" align="right" valign="top">integer, parameter&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#a9364abade4897aa10b41ab376cd6c2ba">mosaic_on_error_keep</a> = 3</td></tr>
+<tr class="memdesc:a9364abade4897aa10b41ab376cd6c2ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">What to do with a particle that MOSAIC flags: keep MOSAIC's recovered values.  <a href="namespacepmc__mosaic.html#a9364abade4897aa10b41ab376cd6c2ba">More...</a><br /></td></tr>
+<tr class="separator:a9364abade4897aa10b41ab376cd6c2ba"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae2bc6b2f109fe31571187c1a22c356f9"><td class="memItemLeft" align="right" valign="top">integer, save&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#ae2bc6b2f109fe31571187c1a22c356f9">mosaic_n_part_flagged</a> = 0</td></tr>
+<tr class="memdesc:ae2bc6b2f109fe31571187c1a22c356f9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of particles that MOSAIC flagged on this process.  <a href="namespacepmc__mosaic.html#ae2bc6b2f109fe31571187c1a22c356f9">More...</a><br /></td></tr>
+<tr class="separator:ae2bc6b2f109fe31571187c1a22c356f9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adb414ce95aa1f2a5b467b5788cad45f6"><td class="memItemLeft" align="right" valign="top">integer, save&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#adb414ce95aa1f2a5b467b5788cad45f6">mosaic_n_part_removed</a> = 0</td></tr>
+<tr class="memdesc:adb414ce95aa1f2a5b467b5788cad45f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of particles removed because MOSAIC flagged them, on this process.  <a href="namespacepmc__mosaic.html#adb414ce95aa1f2a5b467b5788cad45f6">More...</a><br /></td></tr>
+<tr class="separator:adb414ce95aa1f2a5b467b5788cad45f6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a37fbcec901abd5bb978d4f24adb49121"><td class="memItemLeft" align="right" valign="top">integer, save&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#a37fbcec901abd5bb978d4f24adb49121">mosaic_n_box_flagged</a> = 0</td></tr>
+<tr class="memdesc:a37fbcec901abd5bb978d4f24adb49121"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of calls in which MOSAIC flagged the whole box (for example, the ASTEM step limit), on this process.  <a href="namespacepmc__mosaic.html#a37fbcec901abd5bb978d4f24adb49121">More...</a><br /></td></tr>
+<tr class="separator:a37fbcec901abd5bb978d4f24adb49121"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0d0431d5803d8135f33519ade9a73a2e"><td class="memItemLeft" align="right" valign="top">integer, save, private&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#a0d0431d5803d8135f33519ade9a73a2e">n_flag_warnings</a> = 0</td></tr>
+<tr class="memdesc:a0d0431d5803d8135f33519ade9a73a2e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Number of warnings printed about MOSAIC flags on this process.  <a href="namespacepmc__mosaic.html#a0d0431d5803d8135f33519ade9a73a2e">More...</a><br /></td></tr>
+<tr class="separator:a0d0431d5803d8135f33519ade9a73a2e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa1b1f10bc38990835532a98599aa9f28"><td class="memItemLeft" align="right" valign="top">integer, parameter, private&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacepmc__mosaic.html#aa1b1f10bc38990835532a98599aa9f28">max_flag_warnings</a> = 10</td></tr>
+<tr class="memdesc:aa1b1f10bc38990835532a98599aa9f28"><td class="mdescLeft">&#160;</td><td class="mdescRight">Maximum number of warnings printed about MOSAIC flags per process.  <a href="namespacepmc__mosaic.html#aa1b1f10bc38990835532a98599aa9f28">More...</a><br /></td></tr>
+<tr class="separator:aa1b1f10bc38990835532a98599aa9f28"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Interface to the MOSAIC aerosol and gas phase chemistry code. </p>
@@ -129,8 +157,8 @@ Functions/Subroutines</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Compute the optical properties of each aerosol particle. FIXME: currently disabled. </p>
-<p>At the moment we are computing the aerosol optical properties every timestep from withing mosaic_timestep. This decision should be re-evaluated at some point in the future. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>Compute the optical properties of each aerosol particle. </p>
+<p>Assumes the caller has already mapped the current aerosol composition into the MOSAIC cnn() array. The optical properties are currently computed every timestep from within <a class="el" href="namespacepmc__mosaic.html#a9dbcfbb34ebd3a34030a7ded232bec25" title="Do one timestep with MOSAIC.">mosaic_timestep()</a>; this decision could be re-evaluated in the future. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in]</td><td class="paramname">env_state</td><td>Environment state. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">aero_data</td><td>Aerosol data. </td></tr>
@@ -141,7 +169,7 @@ Functions/Subroutines</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00483">483</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00628">628</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
 
 </div>
 </div>
@@ -201,74 +229,7 @@ Functions/Subroutines</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00562">562</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
-
-</div>
-</div>
-<a id="ae5502a382879f01d839a03fa05257027"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae5502a382879f01d839a03fa05257027">&#9670;&nbsp;</a></span>mosaic_aero_optical_single_wavelength()</h2>
-
-<div class="memitem">
-<div class="memproto">
-      <table class="memname">
-        <tr>
-          <td class="memname">subroutine pmc_mosaic::mosaic_aero_optical_single_wavelength </td>
-          <td>(</td>
-          <td class="paramtype">type(<a class="el" href="structpmc__env__state_1_1env__state__t.html">env_state_t</a>), intent(in)&#160;</td>
-          <td class="paramname"><em>env_state</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">type(<a class="el" href="structpmc__aero__data_1_1aero__data__t.html">aero_data_t</a>), intent(in)&#160;</td>
-          <td class="paramname"><em>aero_data</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">type(<a class="el" href="structpmc__aero__state_1_1aero__state__t.html">aero_state_t</a>), intent(inout)&#160;</td>
-          <td class="paramname"><em>aero_state</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">type(<a class="el" href="structpmc__gas__data_1_1gas__data__t.html">gas_data_t</a>), intent(in)&#160;</td>
-          <td class="paramname"><em>gas_data</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">type(<a class="el" href="structpmc__gas__state_1_1gas__state__t.html">gas_state_t</a>), intent(in)&#160;</td>
-          <td class="paramname"><em>gas_state</em>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">integer, intent(in)&#160;</td>
-          <td class="paramname"><em>i_wavelength</em>&#160;</td>
-        </tr>
-        <tr>
-          <td></td>
-          <td>)</td>
-          <td></td><td></td>
-        </tr>
-      </table>
-</div><div class="memdoc">
-
-<p>Compute the optical properties of each aerosol particle for a single wavelength selected by index when MOSAIC has multiple wavelengths enabled. </p>
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramdir">[in]</td><td class="paramname">env_state</td><td>Environment state. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">aero_data</td><td>Aerosol data. </td></tr>
-    <tr><td class="paramdir">[in,out]</td><td class="paramname">aero_state</td><td>Aerosol state. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">gas_data</td><td>Gas data. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">gas_state</td><td>Gas state. </td></tr>
-    <tr><td class="paramdir">[in]</td><td class="paramname">i_wavelength</td><td>Wavelength index to compute properties. </td></tr>
-  </table>
-  </dd>
-</dl>
-
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00614">614</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00784">784</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
 
 </div>
 </div>
@@ -286,7 +247,7 @@ Functions/Subroutines</h2></td></tr>
 
 <p>Clean-up after running MOSAIC, deallocating memory. </p>
 
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00130">130</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00181">181</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
 
 </div>
 </div>
@@ -346,7 +307,7 @@ Functions/Subroutines</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00147">147</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00198">198</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
 
 </div>
 </div>
@@ -399,7 +360,7 @@ Functions/Subroutines</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00038">38</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00059">59</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
 
 </div>
 </div>
@@ -419,9 +380,9 @@ Functions/Subroutines</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Fetch the wavelengths that optical cross-sections are calculated at in MOSAIC. If not using multiple wavelengths, the wavelength is the default value of 550 nm. </p>
+<p>Set the wavelength that the optical cross-sections are calculated at with MOSAIC: 550 nm (the Mie calculation in <a class="el" href="namespacepmc__mosaic.html#a61a35578a797d028e4b5ee2287400a32" title="Compute the optical properties of each aerosol particle.">mosaic_aero_optical()</a>). </p>
 
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00678">678</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00815">815</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
 
 </div>
 </div>
@@ -439,12 +400,12 @@ Functions/Subroutines</h2></td></tr>
 
 <p>Whether MOSAIC support is compiled in. </p>
 
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00025">25</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00046">46</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
 
 </div>
 </div>
-<a id="aa7e09e44b99743729a6aaf27b5f4b331"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa7e09e44b99743729a6aaf27b5f4b331">&#9670;&nbsp;</a></span>mosaic_timestep()</h2>
+<a id="a9dbcfbb34ebd3a34030a7ded232bec25"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9dbcfbb34ebd3a34030a7ded232bec25">&#9670;&nbsp;</a></span>mosaic_timestep()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -489,7 +450,13 @@ Functions/Subroutines</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">character(len=pmc_uuid_len), intent(in)&#160;</td>
-          <td class="paramname"><em>uuid</em>&#160;</td>
+          <td class="paramname"><em>uuid</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">integer, intent(in), optional&#160;</td>
+          <td class="paramname"><em>on_error</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -500,7 +467,8 @@ Functions/Subroutines</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Do one timestep with MOSAIC. </p>
-<p>We currently also compute aerosol optical properties within this subroutine. In principle this could be done at data analysis time, rather than inside the timestepper. It's not clear if this really matters, however. Because of this <a class="el" href="namespacepmc__mosaic.html#a61a35578a797d028e4b5ee2287400a32" title="Compute the optical properties of each aerosol particle. FIXME: currently disabled.">mosaic_aero_optical()</a> is currently disabled. </p><dl class="params"><dt>Parameters</dt><dd>
+<p>If <code>do_optical</code> is set, the aerosol optical properties are also computed here (<a class="el" href="namespacepmc__mosaic.html#a61a35578a797d028e4b5ee2287400a32" title="Compute the optical properties of each aerosol particle.">mosaic_aero_optical()</a>), from the state after the chemistry.</p>
+<p>MOSAIC flags a particle when it recovers from a condition that used to stop the program (for example, zero water in a liquid particle). By default such particles are removed and a warning is printed; <code>on_error</code> can instead keep them or stop the run. </p><dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
     <tr><td class="paramdir">[in,out]</td><td class="paramname">env_state</td><td>Environment state. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">aero_data</td><td>Aerosol data. </td></tr>
@@ -509,16 +477,17 @@ Functions/Subroutines</h2></td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">gas_state</td><td>Gas state. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">do_optical</td><td>Whether to compute optical properties. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">uuid</td><td>UUID for this simulation. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">on_error</td><td>What to do with particles that MOSAIC flags: MOSAIC_ON_ERROR_STOP, MOSAIC_ON_ERROR_REMOVE (default) or MOSAIC_ON_ERROR_KEEP. </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00411">411</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00521">521</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
 
 </div>
 </div>
-<a id="a10ff680c2aff5bd78ea4c441d782b7b1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a10ff680c2aff5bd78ea4c441d782b7b1">&#9670;&nbsp;</a></span>mosaic_to_partmc()</h2>
+<a id="acb02594c2aa74878f2664c57a1f6d26d"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#acb02594c2aa74878f2664c57a1f6d26d">&#9670;&nbsp;</a></span>mosaic_to_partmc()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -557,7 +526,13 @@ Functions/Subroutines</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">character(len=pmc_uuid_len), intent(in)&#160;</td>
-          <td class="paramname"><em>uuid</em>&#160;</td>
+          <td class="paramname"><em>uuid</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">integer, intent(in)&#160;</td>
+          <td class="paramname"><em>on_error</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -576,11 +551,201 @@ Functions/Subroutines</h2></td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">gas_data</td><td>Gas data. </td></tr>
     <tr><td class="paramdir">[in,out]</td><td class="paramname">gas_state</td><td>Gas state. </td></tr>
     <tr><td class="paramdir">[in]</td><td class="paramname">uuid</td><td>UUID for this simulation. </td></tr>
+    <tr><td class="paramdir">[in]</td><td class="paramname">on_error</td><td>What to do with particles that MOSAIC flags (MOSAIC_ON_ERROR_STOP, MOSAIC_ON_ERROR_REMOVE or MOSAIC_ON_ERROR_KEEP). </td></tr>
   </table>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00279">279</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00338">338</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+
+</div>
+</div>
+<a id="ae4f30054762cc64d4c03aac90dbc9045"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae4f30054762cc64d4c03aac90dbc9045">&#9670;&nbsp;</a></span>warn_flags()</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">subroutine pmc_mosaic::warn_flags </td>
+          <td>(</td>
+          <td class="paramtype">character(len=*), intent(in)&#160;</td>
+          <td class="paramname"><em>msg</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Print a warning about MOSAIC flags, for the first MAX_FLAG_WARNINGS only. The counts are in mosaic_n_part_flagged, mosaic_n_part_removed and mosaic_n_box_flagged. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramdir">[in]</td><td class="paramname">msg</td><td>Warning message. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00493">493</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Variable Documentation</h2>
+<a id="aa1b1f10bc38990835532a98599aa9f28"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa1b1f10bc38990835532a98599aa9f28">&#9670;&nbsp;</a></span>max_flag_warnings</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">integer, parameter, private pmc_mosaic::max_flag_warnings = 10</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Maximum number of warnings printed about MOSAIC flags per process. </p>
+
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00039">39</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+
+</div>
+</div>
+<a id="a37fbcec901abd5bb978d4f24adb49121"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a37fbcec901abd5bb978d4f24adb49121">&#9670;&nbsp;</a></span>mosaic_n_box_flagged</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">integer, save pmc_mosaic::mosaic_n_box_flagged = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Number of calls in which MOSAIC flagged the whole box (for example, the ASTEM step limit), on this process. </p>
+
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00035">35</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+
+</div>
+</div>
+<a id="ae2bc6b2f109fe31571187c1a22c356f9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae2bc6b2f109fe31571187c1a22c356f9">&#9670;&nbsp;</a></span>mosaic_n_part_flagged</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">integer, save pmc_mosaic::mosaic_n_part_flagged = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Number of particles that MOSAIC flagged on this process. </p>
+
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00029">29</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+
+</div>
+</div>
+<a id="adb414ce95aa1f2a5b467b5788cad45f6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adb414ce95aa1f2a5b467b5788cad45f6">&#9670;&nbsp;</a></span>mosaic_n_part_removed</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">integer, save pmc_mosaic::mosaic_n_part_removed = 0</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Number of particles removed because MOSAIC flagged them, on this process. </p>
+
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00032">32</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+
+</div>
+</div>
+<a id="a9364abade4897aa10b41ab376cd6c2ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9364abade4897aa10b41ab376cd6c2ba">&#9670;&nbsp;</a></span>mosaic_on_error_keep</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">integer, parameter pmc_mosaic::mosaic_on_error_keep = 3</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What to do with a particle that MOSAIC flags: keep MOSAIC's recovered values. </p>
+
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00026">26</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+
+</div>
+</div>
+<a id="aa9eaf0e4d2007e3b685a79d883a3dfdc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa9eaf0e4d2007e3b685a79d883a3dfdc">&#9670;&nbsp;</a></span>mosaic_on_error_remove</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">integer, parameter pmc_mosaic::mosaic_on_error_remove = 2</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What to do with a particle that MOSAIC flags: remove it (default). </p>
+
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00023">23</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+
+</div>
+</div>
+<a id="a0899cda0b014bd8fae5f0e4f4eaba95a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0899cda0b014bd8fae5f0e4f4eaba95a">&#9670;&nbsp;</a></span>mosaic_on_error_stop</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">integer, parameter pmc_mosaic::mosaic_on_error_stop = 1</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>What to do with a particle that MOSAIC flags: stop the run. </p>
+
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00021">21</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
+
+</div>
+</div>
+<a id="a0d0431d5803d8135f33519ade9a73a2e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d0431d5803d8135f33519ade9a73a2e">&#9670;&nbsp;</a></span>n_flag_warnings</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">integer, save, private pmc_mosaic::n_flag_warnings = 0</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Number of warnings printed about MOSAIC flags on this process. </p>
+
+<p class="definition">Definition at line <a class="el" href="mosaic_8_f90_source.html#l00037">37</a> of file <a class="el" href="mosaic_8_f90_source.html">mosaic.F90</a>.</p>
 
 </div>
 </div>

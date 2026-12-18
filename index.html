@@ -123,7 +123,7 @@ Dependencies</h1>
 <p>Optional dependencies:</p>
 <ul>
 <li>CAMP chemistry code - <a href="https://github.com/open-atmos/camp">https://github.com/open-atmos/camp</a></li>
-<li>MOSAIC chemistry code version 2012-01-25 - Available from Rahul Zaveri - <a href="#" onclick="location.href='mai'+'lto:'+'Rah'+'ul'+'.Za'+'ve'+'ri@'+'pn'+'l.g'+'ov'; return false;">Rahul<span style="display: none;">.nosp@m.</span>.Zav<span style="display: none;">.nosp@m.</span>eri@p<span style="display: none;">.nosp@m.</span>nl.g<span style="display: none;">.nosp@m.</span>ov</a></li>
+<li>MOSAIC chemistry code, version 2 - the main branch of <a href="https://github.com/open-atmos/MOSAIC">https://github.com/open-atmos/MOSAIC</a> (directory <code>MOSAIC_v2</code>; build it with <code>make -f Makefile.lib</code>)</li>
 <li>MPI parallel support - <a href="http://www.open-mpi.org/">http://www.open-mpi.org/</a></li>
 <li>GSL for random number generators - <a href="http://www.gnu.org/software/gsl/">http://www.gnu.org/software/gsl/</a></li>
 <li>SUNDIALS ODE solver for condensation support - <a href="http://www.llnl.gov/casc/sundials/">http://www.llnl.gov/casc/sundials/</a></li>
@@ -141,7 +141,7 @@ Installation</h1>
  cd build
 </pre></li>
 <li><p class="startli">If desired, set environment variables to indicate the install locations of supporting libraries. If running <code>echo $SHELL</code> indicates that you are running <code>bash</code>, then you can do something like: </p><pre class="fragment"> export NETCDF_HOME=/
- export MOSAIC_HOME=${HOME}/mosaic-2012-01-25
+ export MOSAIC_HOME=${HOME}/MOSAIC/MOSAIC_v2
  export SUNDIALS_HOME=${HOME}/opt
  export GSL_HOME=${HOME}/opt
 </pre><p class="startli">Of course the exact directories will depend on where the libraries are installed. You only need to set variables for libraries installed in non-default locations, and only for those libraries you want to use. Everything except NetCDF is optional.</p>

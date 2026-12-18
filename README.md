@@ -169,8 +169,9 @@ Required dependencies:
 Optional dependencies:
 
    * CAMP chemistry code - <https://github.com/open-atmos/camp>
-   * MOSAIC chemistry code version 2012-01-25 - Available from Rahul
-     Zaveri - <Rahul.Zaveri@pnl.gov>
+   * MOSAIC chemistry code, version 2 - the main branch of
+     <https://github.com/open-atmos/MOSAIC> (directory `MOSAIC_v2`;
+     build it with `make -f Makefile.lib`)
    * MPI parallel support - <http://www.open-mpi.org/>
    * GSL for random number generators -
      <http://www.gnu.org/software/gsl/>
@@ -207,7 +208,7 @@ Installation
    like:
 
         export NETCDF_HOME=/
-        export MOSAIC_HOME=${HOME}/mosaic-2012-01-25
+        export MOSAIC_HOME=${HOME}/MOSAIC/MOSAIC_v2
         export SUNDIALS_HOME=${HOME}/opt
         export GSL_HOME=${HOME}/opt
 
